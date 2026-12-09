@@ -1,0 +1,109 @@
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react';
+import type { GameObject } from '../../shared/types';
+import { useI18n } from '../i18n';
+
+interface Props { object: GameObject; showCaption?: boolean }
+
+export function ObjectViewer({ object, showCaption }: Props) {
+  const { t } = useI18n();
+  // Track *which* object's image loaded/failed: a cached image can fire onLoad before any reset effect runs.
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const [errorId, setErrorId] = useState<string | null>(null);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const loaded = loadedId === object.id;
+  const error = errorId === object.id;
+  const setLoaded = () => setLoadedId(object.id);
+  const setError = () => setErrorId(object.id);
+
+  return (
+    <figure className="viewer">
+      <div className={`viewer-frame ${loaded ? 'is-loaded' : ''}`}>
+        {!error ? (
+          <img key={object.id} src={object.image.display} alt="" referrerPolicy="no-referrer" decoding="async"
+            ref={(img) => { if (img?.complete && img.naturalWidth > 0 && !loaded) setLoaded(); }}
+            onLoad={setLoaded} onError={setError} onClick={() => setZoomOpen(true)} />
+        ) : (
+          <div className="viewer-error">
+            <p>{t('play.imageError')}</p>
+            <a href={object.recordUrl} target="_blank" rel="noreferrer">{t('reveal.record')} ↗</a>
+          </div>
+        )}
+        {!loaded && !error && <div className="viewer-loading" aria-hidden>{t('common.loading')}</div>}
+        <div className="viewer-tools">
+          <span className="chip">{t(`cat.${object.category}`)}</span>
+          {!error && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoomOpen(true)}>⌕ {t('play.inspect')}</button>}
+        </div>
+      </div>
+      {showCaption && <figcaption className="viewer-credit">{object.attribution}</figcaption>}
+      {zoomOpen && <ZoomOverlay src={object.image.zoom} fallback={object.image.display} onClose={() => setZoomOpen(false)} />}
+    </figure>
+  );
+}
+
+/** Full-screen pan/zoom. Loads the high-resolution image, showing the display image until it arrives. */
+function ZoomOverlay({ src, fallback, onClose }: { src: string; fallback: string; onClose: () => void }) {
+  const { t } = useI18n();
+  const [scale, setScale] = useState(1);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [hiRes, setHiRes] = useState(false);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d: number; s: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [onClose]);
+
+  const clampScale = (s: number) => Math.min(8, Math.max(1, s));
+  const zoomBy = (f: number) => setScale((s) => { const n = clampScale(s * f); if (n === 1) setOffset({ x: 0, y: 0 }); return n; });
+
+  const onWheel = (e: RWheelEvent) => { zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
+  const onDown = (e: RPointerEvent) => {
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), s: scale };
+      drag.current = null;
+    } else {
+      drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
+    }
+  };
+  const onMove = (e: RPointerEvent) => {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch.current && pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      setScale(clampScale(pinch.current.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.current.d));
+    } else if (drag.current && scale > 1) {
+      setOffset({ x: drag.current.ox + (e.clientX - drag.current.x), y: drag.current.oy + (e.clientY - drag.current.y) });
+    }
+  };
+  const onUp = (e: RPointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
+    if (pointers.current.size === 0) drag.current = null;
+  };
+
+  return (
+    <div className="zoom" role="dialog" aria-modal="true" aria-label={t('play.inspect')}>
+      <div className="zoom-stage" onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+        onDoubleClick={() => zoomBy(scale > 2.5 ? 1 / 8 : 2)}>
+        <img src={hiRes ? src : fallback} alt="" referrerPolicy="no-referrer" draggable={false}
+          style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }} />
+        {/* load the high-resolution file in the background, then swap */}
+        {!hiRes && src !== fallback && <img src={src} alt="" referrerPolicy="no-referrer" style={{ display: 'none' }} onLoad={() => setHiRes(true)} />}
+      </div>
+      <div className="zoom-bar">
+        <span className="zoom-hint">{t('play.zoomHint')}</span>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(1 / 1.5)} aria-label={t('play.zoomOut')}>−</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => zoomBy(1.5)} aria-label={t('play.zoomIn')}>+</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setScale(1); setOffset({ x: 0, y: 0 }); }}>{t('play.resetView')}</button>
+        <button type="button" className="btn btn-sm" onClick={onClose}>{t('play.close')} ✕</button>
+      </div>
+    </div>
+  );
+}

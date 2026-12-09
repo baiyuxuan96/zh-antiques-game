@@ -1,0 +1,60 @@
+# Data sources: investigation and decisions
+
+Investigated December 2026. Each finding was verified against the live service, not assumed.
+
+## National Palace Museum, Taipei (國立故宮博物院) — priority source
+
+| | |
+|---|---|
+| Browsable portal | https://digitalarchive.npm.gov.tw/opendata — 108,671 records (bronze 6,236 · ceramics 24,201 · jade 12,327 · enamel 2,521 · painting 16,698 · calligraphy 5,763 · …) |
+| Bulk API | `https://odapi.npm.gov.tw/data/open/api/v1/digitalCollection/<category>.json`, listed on data.gov.tw (datasets 169547–169562: `ceramics`, `paintings`, `calligraphicWorks`, `jades`, `carvings`, `lacquerWares`, `enamelWares`, `textiles`, `tapestriesAndEmbroideries`, `studioImplements`, `miscellaneousObjects`, `fans`, plus `rubbings`, `calligraphicModelBooks`, `coins` which we exclude) |
+| Fields | identifier, name, category, size, era, desc, url, imageUrl_s, imageUrl_m (600 px) |
+| Images | IIIF Image API at `iiifod.npm.gov.tw` (manifests at `/opendata/Integrate/GetJson?cid=<id>&dept=<dept>`). Verified that browsers can embed these images from a third-party page. |
+| Licence | CC BY 4.0 (attribution: "<title>。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw"); low-resolution images also CC0 |
+| Metadata quality | Good Chinese titles (e.g. 「龍紋風字硯」), English titles for many, era strings in Chinese (明至清, 清乾隆). **No place-of-manufacture field.** Place can only be derived from kiln names in titles (汝窯, 定窯, 景德鎮…), named archaeological cultures, painters with documented bases, and imperial reign-marked porcelain. |
+| Status | **Integrated.** 93,725 records downloaded (incl. `bronzes.json`, 6,238 records, not listed on data.gov.tw). The API server only accepts connections from Taiwanese IP addresses: from elsewhere TCP connections time out. Re-run `npm run ingest:npm` over a Taiwan connection/VPN; responses are cached in `data/raw/npm/`. |
+| Images in practice | The API's `imageUrl_m` is `digitalarchive.npm.gov.tw/Image/GetImage?ImageId=…&randomCode=…` (the `randomCode` is required; without it a placeholder is served). These embed fine from other sites and work from outside Taiwan, but are capped at **600 px**, so NPM objects zoom less deeply than other museums'. Full-resolution IIIF exists, but its image names are not in the API (they would need the per-object IIIF manifest). |
+| Era field | 時代 strings are parsed by `scripts/ingest/dates-zh.ts`: dynasty/reign names, regnal years (清 乾隆七年 → 1742), 中華民國N年, centuries (明 十五世紀上半葉, 十六-十七世紀), explicit years, and 待訂 (undated → rejected). Eras naming Japan, Korea, Vietnam etc. (and Japanese kilns such as 有田窯, 瀨戶窯) are excluded. 40,386 NPM records have an empty era and are not used. |
+| Descriptions | Chinese 說明 for ~40% of records (e.g. 14,613 ceramics) — shown in both Chinese scripts (Simplified via OpenCC), with a note in the English UI. |
+
+## Cleveland Museum of Art — integrated
+
+* API: `https://openaccess-api.clevelandart.org/api/artworks/?culture=China&cc0=1&has_image=1` — 2,887 hits; 2,818 after removing "China or Japan", "Korea", "China ?" etc.
+* Licence: CC0 per object (`share_license_status`). Images on `openaccess-cdn.clevelandart.org` (web ~1000 px, print ~3400 px).
+* Strengths: numeric `creation_date_earliest/latest`; the `culture` field often carries a place ("China, Jiangxi province, Jingdezhen kilns"); descriptions and "did you know" texts.
+* Watch-outs found: placeholder date "0" (−1/−1) on undated natural objects; Hangul titles in `title_in_original_language` for Korean objects.
+
+## The Metropolitan Museum of Art — integrated (harvest in progress)
+
+* Search: `/public/collection/v1.1/search?departmentId=6&hasImages=true&q=China` (the old v1 search was retired on 2026-10-01). Paginated; Elastic caps results at 10,000 (9,998 ids retrieved of 12,993 hits — split the query by date range to get the rest).
+* Objects: `/public/collection/v1/objects/{id}`; `isPublicDomain` → CC0 image (`primaryImageSmall`, `primaryImage`).
+* Strengths: medium often names the ware ("Porcelain … (Jingdezhen ware)"); `period` gives reign marks ("Kangxi mark and period"); `city/state/geographyType` occasionally give the place of manufacture.
+* Watch-outs: requests are throttled by the CDN (HTTP 403); the harvester backs off and caches every response, so it can be stopped and resumed.
+
+## Smithsonian — Freer Gallery of Art & Arthur M. Sackler Gallery (National Museum of Asian Art) — integrated
+
+* Bulk metadata: Smithsonian Open Access S3 bucket, `metadata/edan/fsg/*.txt` (line-delimited JSON, CC0). No API key needed for the bulk files.
+* 1,632 Chinese records with CC0 images in the current dump.
+* Images: `ids.si.edu/ids/deliveryService?id=<idsId>&max=<px>`.
+* Strengths: explicit `place: Origin` field ("Anyang, probably Henan province, China"); archaeological cultures named.
+* Watch-outs: "Origin: purportedly found at …" is a find-spot, not an origin; "Korea or China"; HTML in titles.
+
+## Candidates for later
+
+* **Art Institute of Chicago** — public API and IIIF, CC0 public-domain images, `place_of_origin` field. Straightforward to add as another adapter.
+* **Harvard Art Museums**, **Princeton**, **Minneapolis Institute of Art** — open data with varying image licences; check per object.
+* **Palace Museum, Beijing** — digital collection is browsable but has no open licence for reuse; not used.
+
+## Playability rules (spec §15)
+
+An object enters the game only if it has: an image under an explicit open licence; a title; a date range no wider than 450 years (2,600 for prehistory); and a period that can be mapped to the Chinese periodisation. It is *fully* playable only if its place of manufacture reaches precision level 1–4:
+
+| Level | Meaning | Typical radius | Example basis |
+|---|---|---|---|
+| 1 | Specific site, city or kiln | 20–40 km | "Jingdezhen ware", "Anyang", painter based in Suzhou |
+| 2 | Province or historical region | 120–300 km | "Zhejiang province", Cizhou-type kilns, painter's documented base |
+| 3 | Broad region | 140–650 km (min. tolerance 300) | "Northern China", "Henan or Hebei", Lake Tai region |
+| 4 | Archaeological culture area | 80–420 km | Liangzhu, Hongshan, Majiayao culture |
+| 5 | Uncertain | — | "China" only, find-spot only → chronology-only |
+
+Each object stores **how** its place was determined (`geo.basis`), the museum text that triggered it (`geo.evidence`), the field it came from, a confidence level, and any find-spot separately. Museum fields are never overwritten; all interpretation happens in `scripts/ingest/normalize.ts` so the rules are identical for every museum. See `docs/DATA_REPORT.md` for the current numbers.

@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest';
+import { scoreChrono, scoreGeo } from '../shared/scoring';
+import { parseEnglishDate } from '../scripts/ingest/dates';
+import { normalize } from '../scripts/ingest/normalize';
+import type { SourceRecord } from '../scripts/ingest/source';
+import { makeDailySelector, dateOfDay } from '../shared/daily';
+import { en } from '../src/i18n/en';
+import { zhHans } from '../src/i18n/zh-Hans';
+import { zhHant } from '../src/i18n/zh-Hant';
+import { ALL_PERIODS } from '../shared/periods';
+import { PLACES } from '../shared/gazetteer';
+import type { IndexEntry } from '../shared/types';
+
+describe('scoring', () => {
+  const jingdezhen = { lat: 29.29, lon: 117.21, radiusKm: 25, precision: 1 as const };
+  it('gives full marks inside the tolerance zone', () => {
+    expect(scoreGeo({ lat: 29.4, lon: 117.3 }, jingdezhen).points).toBe(5000);
+  });
+  it('decays with distance beyond tolerance', () => {
+    const near = scoreGeo({ lat: 30.27, lon: 120.15 }, jingdezhen).points; // Hangzhou ~300 km
+    const far = scoreGeo({ lat: 39.9, lon: 116.4 }, jingdezhen).points;    // Beijing ~1180 km
+    expect(near).toBeGreaterThan(far);
+    expect(near).toBeLessThan(5000);
+    expect(far).toBeGreaterThan(0);
+  });
+  it('is forgiving for broad attributions', () => {
+    const broad = { lat: 37.0, lon: 113.5, radiusKm: 550, precision: 3 as const };
+    expect(scoreGeo({ lat: 34.8, lon: 114.3 }, broad).points).toBe(5000);
+  });
+  it('rewards a whole-dynasty guess highly for a reign-dated object', () => {
+    const r = scoreChrono({ start: 1644, end: 1911 }, { earliest: 1662, latest: 1722 });
+    expect(r.points).toBeGreaterThan(4300);
+    expect(r.points).toBeLessThan(5000);
+  });
+  it('gives full marks for a guess inside the accepted range', () => {
+    expect(scoreChrono({ start: 1662, end: 1722 }, { earliest: 1644, latest: 1911 }).points).toBe(5000);
+  });
+  it('is more lenient with distant prehistory than with recent centuries', () => {
+    const neo = scoreChrono({ start: -1600, end: -1046 }, { earliest: -2500, latest: -2000 }).points; // 400 yrs off
+    const late = scoreChrono({ start: 1368, end: 1644 }, { earliest: 1750, latest: 1800 }).points;  // 106 yrs off
+    expect(neo).toBeGreaterThan(1000);
+    expect(late).toBeGreaterThan(neo * 0.5);
+  });
+});
+
+describe('date parsing', () => {
+  it.each([
+    ['ca. 1200–1046 BCE', -1200, -1046],
+    ['206 BCE–9 CE', -206, 9],
+    ['12th century', 1100, 1199],
+    ['late 12th–early 13th century', 1159, 1240],
+    ['4th–3rd century BCE', -400, -201],
+    ['1713–22', 1713, 1722],
+    ['1500s', 1500, 1599],
+    ['618-907', 618, 907],
+  ])('%s', (s, e, l) => {
+    const r = parseEnglishDate(s)!;
+    expect(r.earliest).toBe(e);
+    expect(r.latest).toBe(l);
+  });
+});
+
+const base: SourceRecord = {
+  museum: 'cma', museumObjectId: '1', accession: '1', recordUrl: 'x', titleEn: 'Bowl',
+  image: { display: 'a', zoom: 'a', thumb: 'a' }, license: 'CC0', attribution: 'x',
+};
+
+describe('normalisation', () => {
+  it('maps Met reign-mark periods to the reign and Jingdezhen', () => {
+    const o = normalize({ ...base, periodText: 'Qing dynasty (1644–1911), Kangxi mark and period (1662–1722)', dateEarliest: 1713, dateLatest: 1722, medium: 'Porcelain with peach-bloom glaze (Jingdezhen ware)', classification: 'Ceramics' }).object!;
+    expect(o.periodIds[0]).toBe('kangxi');
+    expect(o.geo.placeId).toBe('kiln-jingdezhen');
+    expect(o.geo.basis).toBe('kiln-attribution');
+  });
+  it('disambiguates the two Jin dynasties by date', () => {
+    const a = normalize({ ...base, periodText: 'Jin dynasty', dateEarliest: 1150, dateLatest: 1200, medium: 'stoneware' }).object!;
+    const b = normalize({ ...base, periodText: 'Jin dynasty', dateEarliest: 300, dateLatest: 350, medium: 'stoneware' }).object!;
+    expect(a.periodIds).toContain('jin-jurchen');
+    expect(b.periodIds[0]).toMatch(/jin/);
+    expect(b.periodIds).not.toContain('jin-jurchen');
+  });
+  it('never uses a find-spot as the place of manufacture', () => {
+    const o = normalize({ ...base, periodText: 'Tang dynasty', dateEarliest: 700, dateLatest: 750, originText: "purportedly found at Shaanxi province, Xi'an, China", medium: 'earthenware' }).object!;
+    expect(o.geo.precision).toBe(5);
+    expect(o.playable).toBe('chronology-only');
+  });
+  it('does not read "imitating Ge ware" as Ge ware', () => {
+    const o = normalize({ ...base, periodText: 'Qing dynasty', dateEarliest: 1736, dateLatest: 1795, medium: 'Porcelain with glaze imitating Ge ware' }).object!;
+    expect(o.geo.placeId).not.toBe('kiln-ge');
+  });
+  it('places archaeological cultures in their culture area', () => {
+    const o = normalize({ ...base, culture: 'Liangzhu culture', periodText: 'Neolithic period', dateText: 'ca. 3300–2250 BCE', medium: 'Jade' }).object!;
+    expect(o.periodIds[0]).toBe('liangzhu');
+    expect(o.geo.precision).toBe(4);
+  });
+  it('treats "China" alone as unknown place', () => {
+    const o = normalize({ ...base, periodText: 'Ming dynasty', dateEarliest: 1400, dateLatest: 1500, originText: 'China', medium: 'Bronze' }).object!;
+    expect(o.geo.precision).toBe(5);
+  });
+  it('parses NPM Chinese era strings', () => {
+    const o = normalize({ ...base, museum: 'npm', titleEn: undefined, titleZhHant: '青花纏枝蓮紋碗', periodTextZh: '明永樂', classification: '陶瓷器' }).object!;
+    expect(o.periodIds[0]).toBe('yongle');
+    expect(o.title['zh-Hans']).toBe('青花缠枝莲纹碗');
+    expect(o.geo.placeId).toBe('city-jingdezhen');
+  });
+  it('rejects objects without an open licence', () => {
+    expect(normalize({ ...base, license: null }).reject).toBe('not-open-licence');
+  });
+});
+
+describe('daily selection', () => {
+  const idx: IndexEntry[] = Array.from({ length: 400 }, (_, i) => ({
+    id: `o${i}`, m: 'cma', c: (['ceramics', 'bronze', 'jade', 'painting'] as const)[i % 4],
+    p: ['liangzhu', 'shang', 'han', 'tang', 'northern-song', 'yuan', 'ming', 'qing'][i % 8], e: 0, l: 0, g: 1, r: 'east', s: 0,
+  }));
+  it('is deterministic and returns ten distinct objects', () => {
+    const a = makeDailySelector(idx).select('2026-12-09');
+    const b = makeDailySelector([...idx].reverse()).select('2026-12-09');
+    expect(a).toEqual(b);
+    expect(new Set(a).size).toBe(10);
+  });
+  it('does not repeat objects across consecutive days', () => {
+    const sel = makeDailySelector(idx);
+    const seen = new Set<string>();
+    for (let d = 0; d < 20; d++) for (const id of sel.select(dateOfDay(d))) { expect(seen.has(id)).toBe(false); seen.add(id); }
+  });
+  it('spans several eras each day', () => {
+    const ids = makeDailySelector(idx).select('2026-12-09');
+    const eras = new Set(ids.map((id) => idx.find((e) => e.id === id)!.p));
+    expect(eras.size).toBeGreaterThanOrEqual(7);
+  });
+});
+
+describe('translations', () => {
+  it('every language has every key, non-empty', () => {
+    for (const m of [zhHans, zhHant]) for (const k of Object.keys(en)) expect((m as any)[k], k).toBeTruthy();
+  });
+  it('every period and place is named in all three languages', () => {
+    for (const p of [...ALL_PERIODS, ...PLACES]) for (const l of ['en', 'zh-Hans', 'zh-Hant'] as const) expect(p.name[l], `${p.id} ${l}`).toBeTruthy();
+  });
+  it('Simplified strings contain no common Traditional-only characters', () => {
+    const tradOnly = /[這個們來時說會國點與錄繪圖畫館區際實現產選擇隸屬東將歷種開關傳應陽產級認動續簡]/;
+    for (const [k, v] of Object.entries(zhHans)) expect(tradOnly.test(v), `${k}: ${v}`).toBe(false);
+  });
+});

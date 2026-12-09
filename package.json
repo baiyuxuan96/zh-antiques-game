@@ -1,0 +1,42 @@
+{
+  "name": "zh-antiques-game",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Daily guessing game for Chinese art from open-access museum collections.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "fetch:fsg": "bash scripts/fetch-fsg.sh",
+    "ingest:cma": "tsx scripts/ingest/run.ts cma",
+    "ingest:met": "tsx scripts/ingest/run.ts met",
+    "ingest:fsg": "tsx scripts/ingest/run.ts fsg",
+    "ingest:npm": "tsx scripts/ingest/run.ts npm",
+    "build:dataset": "tsx scripts/build-dataset.ts",
+    "build:dailies": "tsx scripts/build-dailies.ts",
+    "build:basemap": "tsx scripts/build-basemap.ts",
+    "data": "npm run build:dataset && npm run build:dailies"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.14",
+    "@types/node": "^22.10.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "mapshaper": "^0.6.99",
+    "opencc-js": "^1.0.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
