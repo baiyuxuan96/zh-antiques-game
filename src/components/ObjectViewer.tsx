@@ -1,4 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react';
+import { createPortal } from 'react-dom';
+
+// Phones: very large images (Met originals can exceed 6000 px) scaled up several times can exhaust
+// memory and make mobile Safari reload the tab. Use the display image and a lower zoom ceiling there.
+const SMALL_SCREEN = typeof window !== 'undefined' && window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+const MAX_SCALE = SMALL_SCREEN ? 4 : 8;
 import type { GameObject } from '../../shared/types';
 import { useI18n } from '../i18n';
 
@@ -35,13 +41,15 @@ export function ObjectViewer({ object, showCaption }: Props) {
         </div>
       </div>
       {showCaption && <figcaption className="viewer-credit">{object.attribution}</figcaption>}
-      {zoomOpen && <ZoomOverlay src={object.image.zoom} fallback={object.image.display} onClose={() => setZoomOpen(false)} />}
+      {/* Portal to <body>: inside the panel it would share a stacking context the map's layers can cover. */}
+      {zoomOpen && createPortal(<ZoomOverlay src={object.image.zoom} fallback={object.image.display} onClose={() => setZoomOpen(false)} />, document.body)}
     </figure>
   );
 }
 
 /** Full-screen pan/zoom. Loads the high-resolution image, showing the display image until it arrives. */
-function ZoomOverlay({ src, fallback, onClose }: { src: string; fallback: string; onClose: () => void }) {
+function ZoomOverlay({ src: requested, fallback, onClose }: { src: string; fallback: string; onClose: () => void }) {
+  const src = SMALL_SCREEN ? fallback : requested;
   const { t } = useI18n();
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -57,7 +65,7 @@ function ZoomOverlay({ src, fallback, onClose }: { src: string; fallback: string
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [onClose]);
 
-  const clampScale = (s: number) => Math.min(8, Math.max(1, s));
+  const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(1, s));
   const zoomBy = (f: number) => setScale((s) => { const n = clampScale(s * f); if (n === 1) setOffset({ x: 0, y: 0 }); return n; });
 
   const onWheel = (e: RWheelEvent) => { zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
@@ -91,7 +99,7 @@ function ZoomOverlay({ src, fallback, onClose }: { src: string; fallback: string
   return (
     <div className="zoom" role="dialog" aria-modal="true" aria-label={t('play.inspect')}>
       <div className="zoom-stage" onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-        onDoubleClick={() => zoomBy(scale > 2.5 ? 1 / 8 : 2)}>
+        onDoubleClick={() => zoomBy(scale > 2.5 ? 1 / MAX_SCALE : 2)}>
         <img src={hiRes ? src : fallback} alt="" referrerPolicy="no-referrer" draggable={false}
           style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }} />
         {/* load the high-resolution file in the background, then swap */}

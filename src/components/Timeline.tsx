@@ -5,7 +5,7 @@
 // regimes and (for Ming and Qing) reign periods. Any of these can be the guess.
 
 import { useEffect, useMemo, useRef } from 'react';
-import { ALL_PERIODS, BANDS, PERIOD_BY_ID, ancestry, childrenOf, formatRange, yearToPos, type Period } from '../../shared/periods';
+import { ALL_PERIODS, BANDS, PERIOD_BY_ID, ancestry, childrenOf, formatRange, last, yearToPos, type Period } from '../../shared/periods';
 import { useI18n } from '../i18n';
 
 interface Props {
@@ -21,7 +21,7 @@ const PARALLEL_TOP: [string, number][] = [['sanxingdui', 0], ['sixteen-kingdoms'
 const MIN_YEAR = -6500, MAX_YEAR = 2025;
 
 export function bandOf(id: string): string {
-  return ancestry(id).at(-1)?.band ?? PERIOD_BY_ID[id]?.band ?? id;
+  return last(ancestry(id))?.band ?? PERIOD_BY_ID[id]?.band ?? id;
 }
 
 export function Timeline({ value, onChange, answer }: Props) {
@@ -99,7 +99,7 @@ export function Timeline({ value, onChange, answer }: Props) {
             <span>{formatRange(PERIOD_BY_ID[activeBand!].start, PERIOD_BY_ID[activeBand!].end, lang, PERIOD_BY_ID[activeBand!].approx)}</span>
           </div>
           {detail.map((row) => row.items.length > 0 && (
-            <div className="tl-detail-row" key={row.key}>
+            <div className={`tl-detail-row tl-row-${row.key}`} key={row.key}>
               <div className="tl-detail-label">{t(row.label)}</div>
               <div className="tl-chips">{row.items.map((p) => chip(p, row.key === 'reigns' ? 'tl-chip-reign' : ''))}</div>
             </div>

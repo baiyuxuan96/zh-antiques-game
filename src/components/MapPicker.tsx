@@ -25,6 +25,9 @@ interface Props {
   compact?: boolean;
 }
 
+/** Default view: the historical heartland from the Hexi corridor to the coast, Manchuria to Hainan. */
+const CHINA_BOUNDS = L.latLngBounds([18, 88], [48, 128]);
+
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 const pinIcon = (cls: string, glyph = '') => L.divIcon({ className: `map-pin ${cls}`, html: `<span>${glyph}</span>`, iconSize: [28, 28], iconAnchor: [14, 28] });
@@ -42,9 +45,11 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact }: Props) {
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = L.map(el.current, {
-      zoomControl: true, attributionControl: true, minZoom: 3, maxZoom: 9, zoomSnap: 0.5,
+      zoomControl: true, attributionControl: true, minZoom: 3, maxZoom: 9, zoomSnap: 0.25,
       maxBounds: L.latLngBounds([5, 60], [60, 150]), maxBoundsViscosity: 0.8, worldCopyJump: false,
-    }).setView([33.5, 108], compact ? 3.5 : 4);
+    }).setView([33.5, 108], 4);
+    // Fitting needs a real size; on phones the map is created inside a hidden tab.
+    if (el.current.clientWidth > 0) m.fitBounds(CHINA_BOUNDS, { animate: false });
     m.attributionControl.setPrefix(false).addAttribution('Natural Earth');
     map.current = m;
     pinLayer.current = L.layerGroup().addTo(m);
@@ -99,10 +104,21 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact }: Props) {
 
   // Reset to the default view for each new object.
   useEffect(() => {
-    if (!reveal && !pin) map.current?.setView([33.5, 108], compact ? 3.5 : 4, { animate: false });
+    if (!reveal && !pin && el.current && el.current.clientWidth > 0) map.current?.fitBounds(CHINA_BOUNDS, { animate: false });
   }, [reveal, pin, compact]);
 
-  useEffect(() => { const t = setTimeout(() => map.current?.invalidateSize(), 50); return () => clearTimeout(t); }, [visibleKey]);
+  // When the map becomes visible (mobile tab) or its container resizes, re-measure; if nothing is placed
+  // yet, re-fit the default view (fitting a hidden, zero-size map gives a useless zoom level).
+  const untouched = !pin && !reveal;
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const m = map.current;
+      if (!m || !el.current || el.current.clientWidth === 0) return;
+      m.invalidateSize({ pan: false });
+      if (untouched) m.fitBounds(CHINA_BOUNDS, { animate: false });
+    }, 50);
+    return () => clearTimeout(t);
+  }, [visibleKey]);
 
   // Leaflet owns the inner element's classes; React only styles the wrapper (re-rendering className on the
   // Leaflet container would strip leaflet-container and its overflow clipping).

@@ -8,7 +8,7 @@
 // * Past challenges are frozen into public/data/dailies.json by `npm run build:dailies`, so adding museums
 //   or objects later never changes a challenge that has already been played.
 
-import { ERA_GROUPS, PERIOD_BY_ID, ancestry, eraGroupOf } from './periods';
+import { ERA_GROUPS, PERIOD_BY_ID, ancestry, eraGroupOf, last } from './periods';
 import type { IndexEntry } from './types';
 
 export const DAILY_EPOCH = '2026-12-01';
@@ -52,7 +52,7 @@ export function shuffle<T>(arr: T[], rand: () => number): T[] {
 }
 
 export function groupOf(e: IndexEntry): string {
-  const top = ancestry(e.p).at(-1);
+  const top = last(ancestry(e.p));
   return eraGroupOf(top?.band ?? PERIOD_BY_ID[e.p]?.band ?? 'qing');
 }
 

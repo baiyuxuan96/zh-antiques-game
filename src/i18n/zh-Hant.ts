@@ -207,5 +207,7 @@ export const zhHant: Messages = {
   'error.load': '無法載入藏品資料，請檢查網路連線後重新整理頁面。',
   'error.notFound': '找不到這個頁面。',
   'error.noDaily': '這一天沒有每日挑戰。',
+  'error.crash': '出了點問題。你的進度已儲存，重新整理頁面即可繼續。',
+  'error.reload': '重新整理',
   'footer.credit': '圖像與資料：「關於」頁所列各博物館的開放典藏。本站與任何博物館均無隸屬關係。',
 };

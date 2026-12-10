@@ -10,12 +10,14 @@ import { Explore, ObjectPage } from './pages/Explore';
 import { Archive } from './pages/Archive';
 import { About } from './pages/About';
 import { NotFound } from './pages/NotFound';
+import { ErrorPage } from './pages/ErrorPage';
 import './styles/app.css';
 
 // Hash routing keeps the site deployable on any static host (no server rewrites needed).
 const router = createHashRouter([
   {
     element: <Layout />,
+    errorElement: <ErrorPage />,
     children: [
       { path: '/', element: <Home /> },
       { path: '/play/daily', element: <PlayDaily mode="daily" /> },

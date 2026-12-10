@@ -21,7 +21,7 @@ export function Results({ session: s, objects, heading, onAgain }: Props) {
   const chronoAcc = s.rounds.reduce((a, r) => a + r.chronoPoints, 0) / (n * MAX_PART);
   const perObj = s.rounds.map((r, i) => ({ r, o: objects[i], pts: (r.geoPoints ?? 0) + r.chronoPoints, max: (r.geoPoints === null ? 1 : 2) * MAX_PART }));
   const sorted = [...perObj].sort((a, b) => b.pts / b.max - a.pts / a.max);
-  const best = sorted[0], worst = sorted.at(-1);
+  const best = sorted[0], worst = sorted[sorted.length - 1];
   const url = `${location.origin}${location.pathname}`;
   const labels = { place: t('reveal.place'), time: t('reveal.time') };
   const brand = lang === 'en' ? 'Jiangu 鑒古' : `${t('app.name')} Jiangu`;

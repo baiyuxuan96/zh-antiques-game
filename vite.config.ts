@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: './',
-  build: { target: 'es2020', chunkSizeWarningLimit: 800 },
+  // Older iPhones: transpile syntax down to what Safari 13+ understands.
+  build: { target: ['es2019', 'safari13'], chunkSizeWarningLimit: 800 },
   test: { include: ['tests/**/*.test.ts'] },
 } as any);

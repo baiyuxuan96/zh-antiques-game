@@ -271,6 +271,11 @@ export function parallelOf(band: string): Period[] {
   return PERIODS.filter((p) => p.band === band && p.lane === 1 && !p.parent);
 }
 
+/** Last element of an array (Array.prototype.at needs Safari 15.4+, so we avoid it). */
+export function last<T>(arr: T[]): T | undefined {
+  return arr[arr.length - 1];
+}
+
 /** Chain from a period up to its band, e.g. kangxi → qing-early → qing. */
 export function ancestry(id: string): Period[] {
   const out: Period[] = [];

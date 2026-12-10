@@ -207,5 +207,7 @@ export const zhHans: Messages = {
   'error.load': '无法加载藏品数据，请检查网络连接后刷新页面。',
   'error.notFound': '找不到这个页面。',
   'error.noDaily': '这一天没有每日挑战。',
+  'error.crash': '出了点问题。你的进度已保存，刷新页面即可继续。',
+  'error.reload': '刷新',
   'footer.credit': '图像与数据：“关于”页所列各博物馆的开放馆藏。本站与任何博物馆均无隶属关系。',
 };

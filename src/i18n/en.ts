@@ -207,6 +207,8 @@ export const en = {
   'error.load': 'The collection could not be loaded. Please check your connection and reload the page.',
   'error.notFound': 'This page does not exist.',
   'error.noDaily': 'No daily challenge is available for this date.',
+  'error.crash': 'Something went wrong. Your progress is saved — reload the page to continue.',
+  'error.reload': 'Reload',
   'footer.credit': 'Images and data: open-access collections of the museums listed in About. Not affiliated with any museum.',
 } as const;
 
