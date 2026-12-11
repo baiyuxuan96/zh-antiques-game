@@ -1,8 +1,8 @@
 # Data report
 
-Generated 2026-12-11T13:07:16.653Z by `npm run build:dataset`.
+Generated 2026-12-11T13:28:48.682Z by `npm run build:dataset`.
 
-**48879** objects passed the quality gate: **10122** fully playable (place + time), **38757** chronology-only (no defensible place of manufacture). 8526 duplicates dropped.
+**56878** objects passed the quality gate: **12462** fully playable (place + time), **44416** chronology-only (no defensible place of manufacture). 9347 duplicates dropped.
 
 ## By museum
 
@@ -10,7 +10,7 @@ Generated 2026-12-11T13:07:16.653Z by `npm run build:dataset`.
 |---|---:|---:|---:|---:|
 | npm | 93725 | 8768 | 34023 | 42787 |
 | cma | 2818 | 620 | 1851 | 49 |
-| met | not ingested | | | |
+| met | 9806 | 2340 | 5659 | 986 |
 | fsg | 1632 | 300 | 1242 | 72 |
 | aic | 2144 | 434 | 1641 | 6 |
 
@@ -18,59 +18,61 @@ Generated 2026-12-11T13:07:16.653Z by `npm run build:dataset`.
 
 - **npm**: no-date 40386, not-chinese 1366, date-too-vague 1032, no-title 3
 - **cma**: excluded-category 25, no-date 1, date-too-vague 23
+- **met**: no-image 694, date-too-vague 167, excluded-category 120, no-title 1, no-date 1, no-period 3
 - **fsg**: date-too-vague 66, no-period 1, no-image 5
 - **aic**: date-too-vague 5, excluded-category 1
 
 ## Fully playable objects by period band
 
-- ming: 4128
-- qing: 3949
-- song: 1039
-- neolithic: 530
-- yuan: 161
-- republic: 89
-- tang: 48
+- qing: 5539
+- ming: 4464
+- song: 1285
+- neolithic: 585
+- yuan: 237
+- republic: 100
+- tang: 58
+- han: 38
 - eastern-zhou: 37
-- han: 37
 - shang: 33
-- northern-southern: 28
-- jin: 17
-- five-dynasties: 13
-- erlitou: 7
+- northern-southern: 31
+- jin: 20
+- five-dynasties: 16
+- erlitou: 8
 - western-zhou: 5
+- contemporary: 5
 - sui: 1
 
 ## Fully playable objects by category
 
-- ceramics: 8284
-- painting: 948
-- jade: 498
-- calligraphy: 165
-- sculpture: 74
-- decorative: 73
+- ceramics: 10454
+- painting: 1058
+- jade: 518
+- calligraphy: 191
+- decorative: 82
+- sculpture: 75
 - bronze: 28
-- metalwork: 20
-- textile: 9
+- metalwork: 21
+- textile: 10
 - print: 8
 - enamel: 6
-- furniture: 4
-- stone: 2
+- furniture: 5
+- stone: 3
 - carving: 1
 - lacquer: 1
 - glass: 1
 
 ## Basis of geographical attribution (fully playable)
 
-- workshop-attribution: 6476
-- kiln-attribution: 1416
-- artist-activity: 1045
-- museum-origin: 769
-- museum-culture: 394
+- workshop-attribution: 6497
+- kiln-attribution: 3541
+- artist-activity: 1180
+- museum-origin: 772
+- museum-culture: 450
 - museum-description: 22
 
 ## Geographical precision (fully playable)
 
-- L1: 7825
-- L2: 1652
-- L4: 394
-- L3: 251
+- L1: 9821
+- L2: 1937
+- L4: 450
+- L3: 254
