@@ -10,7 +10,7 @@ Every playable object has an **accepted area** made of real administrative bound
 
 | Attribution | Accepted area |
 |---|---|
-| City, site or kiln ("Jingdezhen ware", "Anyang", painter based in Suzhou) | the county-level unit containing it, e.g. Beijing's urban core, Longquan city, Baofeng county for the Ru kilns |
+| City, site or kiln ("Jingdezhen ware", "Anyang", painter based in Suzhou) | a generous city area: the county containing it plus the neighbouring counties of the same province within 65 km (≈ a prefecture-level city); Beijing and Shanghai use the whole municipality |
 | Kiln district spread over several counties (Jun, Cizhou, Yue, qingbai) | the union of the counties around the documented production centre |
 | Province ("Zhejiang province") | the province |
 | "Henan or Hebei" | both provinces |

@@ -30,64 +30,64 @@ qinghai                      provinces: qinghai
 xinjiang                     provinces: xinjiang
 taiwan                       provinces: taiwan
 hongkong                     provinces: hongkong
-city-beijing                 Beijingshi
-city-suzhou                  Shuzhoushi
-city-hangzhou                Hangzhoushi
-city-yangzhou                Yangzhoushi
-city-nanjing                 Nanjingshi
-city-songjiang               Jinshanxian
-city-shanghai                Shanghaishi
-city-guangzhou               Guangzhoushi
-city-kaifeng                 Kaifengshi
-city-luoyang                 Luoyangshi
-city-xian                    Xianshi
-city-anyang                  Anyangshi
-city-chengdu                 Chengdushi
-city-datong                  Datongshi
-city-dunhuang                Dunhuangshi
-city-fuzhou                  Fuzhoushi
-city-quanzhou                Quanzhoushi
-city-huizhou                 Shexian
-city-houma                   Houmashi
-city-baoji                   Baojishi
-city-changsha                Changshashi
-city-jingzhou                named: Shashi + Jianglingxian
-city-xuzhou                  Xuzhoushi
-city-linzi                   Ziboshi
-city-jinan                   Jinanshi
-city-qingzhou                Qingzhoushi
-city-longmen                 Luoyangshi
-city-tianlongshan            Taiyuanshi
-city-xiangtangshan           Handanshi
-city-hunyuan                 Hunyuanxian
-city-xinzheng                Xinzhengxian
-city-shouxian                Shouxian
-city-jincun                  Mengjinxian
-city-shimao                  Shenmuxian
-city-xinzheng-alt            Xinzhengxian
-city-quyang                  Quyangxian
-city-jingdezhen              Jingdezheshi
-kiln-jingdezhen              Jingdezheshi
-kiln-longquan                Longquanshi
-kiln-ru                      Baofengxian
+city-beijing                 provinces: beijing
+city-suzhou                  city area: 11 counties within 65 km in jiangsu (centre: Shuzhoushi)
+city-hangzhou                city area: 10 counties within 65 km in zhejiang (centre: Hangzhoushi)
+city-yangzhou                city area: 13 counties within 65 km in jiangsu (centre: Yangzhoushi)
+city-nanjing                 city area: 8 counties within 65 km in jiangsu (centre: Nanjingshi)
+city-songjiang               provinces: shanghai
+city-shanghai                provinces: shanghai
+city-guangzhou               city area: 10 counties within 65 km in guangdong (centre: Guangzhoushi)
+city-kaifeng                 city area: 12 counties within 65 km in henan (centre: Kaifengshi)
+city-luoyang                 city area: 14 counties within 65 km in henan (centre: Luoyangshi)
+city-xian                    city area: 12 counties within 65 km in shaanxi (centre: Xianshi)
+city-anyang                  city area: 10 counties within 65 km in henan (centre: Anyangshi)
+city-chengdu                 city area: 14 counties within 65 km in sichuan (centre: Chengdushi)
+city-datong                  city area: 6 counties within 65 km in shanxi (centre: Datongshi)
+city-dunhuang                city area: 1 counties within 65 km in gansu (centre: Dunhuangshi)
+city-fuzhou                  city area: 8 counties within 65 km in fujian (centre: Fuzhoushi)
+city-quanzhou                city area: 7 counties within 65 km in fujian (centre: Quanzhoushi)
+city-huizhou                 city area: 7 counties within 65 km in anhui (centre: Shexian)
+city-houma                   city area: 14 counties within 65 km in shanxi (centre: Houmashi)
+city-baoji                   city area: 10 counties within 65 km in shaanxi (centre: Baojishi)
+city-changsha                city area: 7 counties within 65 km in hunan (centre: Changshashi)
+city-jingzhou                city area: 7 counties within 65 km in hubei (centre: Shashi)
+city-xuzhou                  city area: 4 counties within 65 km in jiangsu (centre: Xuzhoushi)
+city-linzi                   city area: 11 counties within 65 km in shandong (centre: Ziboshi)
+city-jinan                   city area: 9 counties within 65 km in shandong (centre: Jinanshi)
+city-qingzhou                city area: 9 counties within 65 km in shandong (centre: Qingzhoushi)
+city-longmen                 city area: 13 counties within 65 km in henan (centre: Luoyangshi)
+city-tianlongshan            city area: 10 counties within 65 km in shanxi (centre: Taiyuanshi)
+city-xiangtangshan           city area: 10 counties within 65 km in hebei (centre: Handanshi)
+city-hunyuan                 city area: 8 counties within 65 km in shanxi (centre: Hunyuanxian)
+city-xinzheng                city area: 12 counties within 65 km in henan (centre: Xinzhengxian)
+city-shouxian                city area: 6 counties within 65 km in anhui (centre: Shouxian)
+city-jincun                  city area: 14 counties within 65 km in henan (centre: Mengjinxian)
+city-shimao                  city area: 2 counties within 65 km in shaanxi (centre: Shenmuxian)
+city-xinzheng-alt            city area: 12 counties within 65 km in henan (centre: Xinzhengxian)
+city-quyang                  city area: 13 counties within 65 km in hebei (centre: Quyangxian)
+city-jingdezhen              city area: 5 counties within 65 km in jiangxi (centre: Jingdezheshi)
+kiln-jingdezhen              city area: 5 counties within 65 km in jiangxi (centre: Jingdezheshi)
+kiln-longquan                city area: 6 counties within 65 km in zhejiang (centre: Longquanshi)
+kiln-ru                      city area: 11 counties within 65 km in henan (centre: Baofengxian)
 kiln-jun                     12 counties within 55 km in henan
-kiln-ding                    Quyangxian
+kiln-ding                    city area: 13 counties within 65 km in hebei (centre: Quyangxian)
 kiln-cizhou                  37 counties within 110 km in hebei/henan
-kiln-yaozhou                 Tongchuanshi
-kiln-jian                    Jianyangshi
-kiln-jizhou                  Jianshi
+kiln-yaozhou                 city area: 13 counties within 65 km in shaanxi (centre: Tongchuanshi)
+kiln-jian                    city area: 5 counties within 65 km in fujian (centre: Jianyangshi)
+kiln-jizhou                  city area: 7 counties within 65 km in jiangxi (centre: Jianshi)
 kiln-yue                     13 counties within 70 km in zhejiang
-kiln-changsha                Wangchengxian
-kiln-dehua                   Dehuaxian
-kiln-yixing                  Yixingshi
-kiln-xing                    Neiqiuxian
-kiln-gongxian                Gongxian
-kiln-guan-hangzhou           named: Hangzhoushi
+kiln-changsha                city area: 9 counties within 65 km in hunan (centre: Wangchengxian)
+kiln-dehua                   city area: 7 counties within 65 km in fujian (centre: Dehuaxian)
+kiln-yixing                  city area: 8 counties within 65 km in jiangsu (centre: Yixingshi)
+kiln-xing                    city area: 19 counties within 65 km in hebei (centre: Neiqiuxian)
+kiln-gongxian                city area: 15 counties within 65 km in henan (centre: Gongxian)
+kiln-guan-hangzhou           city area: 11 counties within 65 km in zhejiang (centre: Hangzhoushi)
 kiln-ge                      provinces: zhejiang
 kiln-qingbai                 25 counties within 140 km in jiangxi
-kiln-zhangzhou               Pinghexian
-kiln-shiwan                  named: Foshanshi
-kiln-tongchuan-huangbao      Tongchuanshi
+kiln-zhangzhou               city area: 7 counties within 65 km in fujian (centre: Pinghexian)
+kiln-shiwan                  city area: 14 counties within 65 km in guangdong (centre: Foshanshi)
+kiln-tongchuan-huangbao      city area: 13 counties within 65 km in shaanxi (centre: Tongchuanshi)
 kiln-henan                   provinces: henan
 culture-yangshao             231 counties within 380 km in henan/shaanxi/shanxi
 culture-majiayao             75 counties within 300 km in gansu/qinghai/ningxia

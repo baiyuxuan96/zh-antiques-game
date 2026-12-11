@@ -6,8 +6,9 @@
 //
 // Defaults (see scripts/build-places.ts):
 //   province             → the province polygon containing its representative point
-//   city / site / kiln   → the county-level unit containing its point (e.g. Beijing's urban core,
-//                          Longquan city, Baofeng county for the Ru kilns)
+//   city / site / kiln   → a generous city area: the county containing the point plus the neighbouring
+//                          counties of the same province within CITY_KM (≈ a prefecture-level city)
+//   municipalities       → the whole municipality (Beijing, Shanghai …)
 // Explicit specs below cover broad regions, archaeological culture areas and multi-county kiln districts.
 
 export type AreaSpec =
@@ -18,7 +19,13 @@ export type AreaSpec =
   /** Union of the county-level units containing each point. */
   | { type: 'counties-at'; points: [number, number][] }
   /** County-level units by (pinyin) name in the boundary data; duplicates resolved to the one nearest the place. */
-  | { type: 'counties-named'; names: string[] };
+  | { type: 'counties-named'; names: string[] }
+  /** A generous "city" area: the county containing the place plus every county in the same province whose
+   *  centre lies within `km` (default CITY_KM) — roughly a prefecture-level city. */
+  | { type: 'city'; km?: number };
+
+/** Radius used for city / site / kiln-town areas (the boundary data has no prefecture level). */
+export const CITY_KM = 65;
 
 export const AREA_SPECS: Record<string, AreaSpec> = {
   // ── kiln districts spread over several counties ──
@@ -28,10 +35,10 @@ export const AREA_SPECS: Record<string, AreaSpec> = {
   'kiln-qingbai': { type: 'counties-near', center: [29.29, 117.21], km: 140, provinces: ['jiangxi'] },
   'kiln-henan': { type: 'provinces', ids: ['henan'] },
   'kiln-ge': { type: 'provinces', ids: ['zhejiang'] },
-  // Points that fall just across a (coarsely simplified) county border — named explicitly instead.
-  'kiln-guan-hangzhou': { type: 'counties-named', names: ['Hangzhoushi'] },
-  'kiln-shiwan': { type: 'counties-named', names: ['Foshanshi'] },
-  'city-jingzhou': { type: 'counties-named', names: ['Shashi', 'Jianglingxian'] },
+  // Cities that are province-level municipalities: the whole municipality.
+  'city-beijing': { type: 'provinces', ids: ['beijing'] },
+  'city-shanghai': { type: 'provinces', ids: ['shanghai'] },
+  'city-songjiang': { type: 'provinces', ids: ['shanghai'] },
 
   // ── archaeological culture areas (approximate core distributions) ──
   'culture-yangshao': { type: 'counties-near', center: [34.7, 110.3], km: 380, provinces: ['henan', 'shaanxi', 'shanxi'] },

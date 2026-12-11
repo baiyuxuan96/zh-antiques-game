@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './ingest/http';
 import { PLACES, PLACE_BY_ID, haversineKm, type Place } from '../shared/gazetteer';
-import { AREA_SPECS, type AreaSpec } from '../shared/areas';
+import { AREA_SPECS, CITY_KM, type AreaSpec } from '../shared/areas';
 import { centroid, pointInGeometry, type AreaGeometry } from '../shared/geometry';
 
 interface Feature { properties: Record<string, any>; geometry: AreaGeometry }
@@ -32,7 +32,7 @@ const countyProvince = adm2.map((c) => provinceOfPoint(c.c[0], c.c[1]));
 
 function defaultSpec(p: Place): AreaSpec {
   if (p.kind === 'province') return { type: 'provinces', ids: [p.id] };
-  return { type: 'counties-at', points: [[p.lat, p.lon]] };
+  return { type: 'city' };
 }
 
 function resolve(spec: AreaSpec, place: Place): { features: Feature[]; label: string } {
@@ -54,6 +54,14 @@ function resolve(spec: AreaSpec, place: Place): { features: Feature[]; label: st
         return f;
       });
       return { features: fs, label: fs.map((f) => f.properties.shapeName).join(' + ') };
+    }
+    case 'city': {
+      const km = spec.km ?? CITY_KM;
+      const home = adm2.find((c) => pointInGeometry(place.lat, place.lon, c.geometry));
+      const prov = provinceOfPoint(place.lat, place.lon);
+      const near = adm2.filter((c, i) => countyProvince[i] === prov && haversineKm(place.lat, place.lon, c.c[0], c.c[1]) <= km);
+      const fs = [...new Set([...(home ? [home] : []), ...near])];
+      return { features: fs, label: `city area: ${fs.length} counties within ${km} km in ${prov}${home ? ` (centre: ${home.properties.shapeName})` : ''}` };
     }
     case 'counties-near': {
       const fs = adm2.filter((c, i) => spec.provinces.includes(countyProvince[i] ?? '') && haversineKm(spec.center[0], spec.center[1], c.c[0], c.c[1]) <= spec.km);
