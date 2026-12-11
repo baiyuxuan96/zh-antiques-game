@@ -48,7 +48,10 @@ export function submitGuess(day: string, idx: number, objectId: string, r: Round
     lat: r.pin ? Math.round(r.pin.lat * 1000) / 1000 : null, lon: r.pin ? Math.round(r.pin.lon * 1000) / 1000 : null,
     period_id: r.periodId, geo_points: r.geoPoints, chrono_points: r.chronoPoints, distance_km: r.distanceKm, gap_years: r.gapYears,
   };
-  fetch(`${URL_}/rest/v1/guesses?on_conflict=day,idx,client_id`, { method: 'POST', headers: { ...headers(), Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(row) })
+  // Plain insert: a repeat from the same browser violates the unique (day, idx, client_id) constraint and is
+  // refused by the database (HTTP 409), which we ignore. (An upsert / ON CONFLICT would need read access to
+  // client_id, which is deliberately not granted.)
+  fetch(`${URL_}/rest/v1/guesses`, { method: 'POST', headers: { ...headers(), Prefer: 'return=minimal' }, body: JSON.stringify(row) })
     .catch(() => { /* offline or backend down: ignore */ });
 }
 
