@@ -2,9 +2,9 @@
 
 Players see real objects from open-access museum collections and guess **where in China** each was made (a pin on a map) and **when** (a dynasty, period, reign or archaeological culture). Up to 10,000 points per object; ten objects a day, the same for everyone. Fully available in English, 简体中文 and 繁體中文.
 
-* **Daily challenge** (10 objects) and **short challenge** (5 of the 10), rolling over at midnight China Standard Time
+* **Daily challenge** of 10 objects, rolling over at midnight China Standard Time
 * Full-screen play view: a large map with the object panel floating over it, and a full-width timeline with dynasty bands, a BCE/CE year axis and a zoomed strip for sub-periods and reign periods
-* Results page with accuracy breakdown, best/worst object, a Wordle-style share grid and a downloadable PNG card
+* Results view on the same full-screen map: every answer with your guesses, per-object details, optional "Today's players" statistics and guess map, a Wordle-style share grid and a downloadable PNG card
 * Practice, Explore and Archive modes were removed for now to focus on the core game (they are in git history)
 
 No accounts, no server, no paid services: the site is static files plus images loaded directly from the museums' own servers.
@@ -67,6 +67,22 @@ src/               React + TypeScript (Vite)
 * **Hash routing** keeps deep links working on any static host without rewrite rules.
 * **Frozen dailies.** `build:dailies` never rewrites an existing date, so adding museums only affects future challenges. The client falls back to computing the selection if a date is missing.
 * **Honest geography.** Only fields that state a place of *origin* are read for cities/provinces; kiln names are read from titles/media; imitations ("imitating Ge ware", 仿汝) are ignored; find-spots are stored separately and never used as the answer. Inferred attributions (imperial porcelain → Jingdezhen; painter → their base) are labelled as such on the reveal screen.
+
+### Today's players (optional backend)
+
+The results page can show every player's guesses and how you compare (like Anthropeum). This needs a small
+shared database; the site uses [Supabase](https://supabase.com)'s free tier through its REST API (no SDK).
+
+1. Create a Supabase project, open **SQL Editor**, paste and run [`supabase/schema.sql`](supabase/schema.sql).
+   It creates the `guesses` table with row-level security: anyone may add a guess for today and read
+   guesses; nobody can edit or delete them through the API; one guess per browser per object.
+2. In **Project Settings → API**, copy the *Project URL* and the *anon public* key.
+3. In the GitHub repository: **Settings → Secrets and variables → Actions → Variables**, add
+   `SUPABASE_URL` and `SUPABASE_ANON_KEY`, then re-run the deploy workflow.
+   Locally, put `VITE_SUPABASE_URL=…` and `VITE_SUPABASE_ANON_KEY=…` in `.env.local`.
+
+Without these variables the feature is simply off. In development, add `?demoPlayers` to the URL to see the
+results page with synthetic guesses.
 
 ### Adding things
 

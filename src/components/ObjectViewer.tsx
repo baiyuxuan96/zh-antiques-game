@@ -48,7 +48,7 @@ export function ObjectViewer({ object, showCaption }: Props) {
 }
 
 /** Full-screen pan/zoom. Loads the high-resolution image, showing the display image until it arrives. */
-function ZoomOverlay({ src: requested, fallback, onClose }: { src: string; fallback: string; onClose: () => void }) {
+export function ZoomOverlay({ src: requested, fallback, onClose }: { src: string; fallback: string; onClose: () => void }) {
   const src = SMALL_SCREEN ? fallback : requested;
   const { t } = useI18n();
   const [scale, setScale] = useState(1);

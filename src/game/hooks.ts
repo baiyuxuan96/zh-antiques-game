@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { GameObject } from '../../shared/types';
-import { chinaDate, makeDailySelector, SHORT_SIZE } from '../../shared/daily';
+import { chinaDate, makeDailySelector } from '../../shared/daily';
 import { getObjects, loadDailies, loadFullIndex, loadIndex, type IndexFile } from './data';
 
 export type Loadable<T> = { status: 'loading' } | { status: 'error'; error: string } | { status: 'ready'; data: T };
@@ -12,11 +12,11 @@ export function useIndex(full = false): Loadable<IndexFile> {
   return s;
 }
 
-/** Ids of the daily (or short) challenge for a date: frozen list if published, otherwise computed. */
-export async function dailyIds(date: string, short: boolean): Promise<string[]> {
+/** Ids of the daily challenge for a date: frozen list if published, otherwise computed. */
+export async function dailyIds(date: string): Promise<string[]> {
   const [index, dailies] = await Promise.all([loadIndex(), loadDailies()]);
   const ids = dailies[date] ?? makeDailySelector(index.objects).select(date);
-  return short ? ids.slice(0, SHORT_SIZE) : ids;
+  return ids;
 }
 
 export function useObjects(ids: string[] | null): Loadable<GameObject[]> {

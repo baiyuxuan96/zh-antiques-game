@@ -16,7 +16,14 @@ function loadBasemap() {
 }
 
 export interface LatLon { lat: number; lon: number }
-export interface RevealInfo { answer: LatLon & { radiusKm: number; areas?: AreaGeometry[] }; pin: LatLon | null }
+export interface RevealInfo {
+  answer: LatLon & { radiusKm: number; areas?: AreaGeometry[] };
+  pin: LatLon | null;
+  /** Caption drawn beside the accepted area (results page), e.g. "LAKE TAI REGION · c. 2500 BCE". */
+  label?: { title: string; sub?: string };
+}
+/** Results overview: every object's answer (numbered) and the player's pin for it. */
+export interface OverviewMarker extends LatLon { n: number; pin: LatLon | null }
 
 interface Props {
   pin: LatLon | null;
@@ -27,16 +34,24 @@ interface Props {
   compact?: boolean;
   /** Pixels on the right covered by an overlay panel; framing keeps the map's subject clear of it. */
   padRight?: number;
+  /** Pixels at the bottom covered by an overlay (results thumbnail strip). */
+  padBottom?: number;
+  /** Other players' guesses, drawn as small dots (results page). */
+  others?: LatLon[] | null;
+  /** Overview of all answers (results page "Today's game"). */
+  markers?: OverviewMarker[] | null;
 }
 
 /** Default view: the historical heartland from the Hexi corridor to the coast, Manchuria to Hainan. */
 const CHINA_BOUNDS = L.latLngBounds([18, 88], [48, 128]);
 
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 const pinIcon = (cls: string, glyph = '') => L.divIcon({ className: `map-pin ${cls}`, html: `<span>${glyph}</span>`, iconSize: [28, 28], iconAnchor: [14, 28] });
 
-export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 0 }: Props) {
+export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 0, padBottom = 0, others, markers }: Props) {
   const { lang, loc } = useI18n();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -46,11 +61,13 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 
   onPinRef.current = onPin;
   const padRef = useRef(padRight);
   padRef.current = padRight;
+  const padBottomRef = useRef(padBottom);
+  padBottomRef.current = padBottom;
   /** Fit options that keep content clear of the side panel and the bottom action button. */
   const fit = (extra: L.FitBoundsOptions = {}): L.FitBoundsOptions => {
     const w = el.current?.clientWidth ?? 0;
     const right = w > 700 ? padRef.current : 0;
-    return { paddingTopLeft: [20, 20], paddingBottomRight: [right, w > 700 ? 70 : 20], animate: false, ...extra };
+    return { paddingTopLeft: [20, 20], paddingBottomRight: [right, w > 700 ? Math.max(70, padBottomRef.current) : 20], animate: false, ...extra };
   };
 
   // Create the map once.
@@ -70,12 +87,16 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 
     const syncZoomClass = () => el.current?.setAttribute('data-zoom', String(Math.floor(m.getZoom())));
     m.on('zoomend', syncZoomClass); syncZoomClass();
 
+    // The basemap lives in its own pane *below* the overlay pane, so answer areas and guesses always draw on
+    // top of it — even when the basemap finishes loading after them (e.g. on the object page).
+    m.createPane('basemap').style.zIndex = '250';
+    const pane = 'basemap';
     loadBasemap().then((bm) => {
       if (!map.current) return;
-      L.geoJSON(bm.land, { style: { color: css('--map-coast'), weight: 0.8, fillColor: css('--map-land'), fillOpacity: 1 }, interactive: false }).addTo(m);
-      L.geoJSON(bm.provinces, { style: { color: css('--map-border'), weight: 0.7, dashArray: '2 3', fill: false }, interactive: false }).addTo(m);
-      L.geoJSON(bm.lakes, { style: { color: css('--map-water'), weight: 0.5, fillColor: css('--map-water'), fillOpacity: 0.9 }, interactive: false }).addTo(m);
-      L.geoJSON(bm.rivers, { style: (f) => ({ color: css('--map-river'), weight: (f?.properties?.rank ?? 6) <= 3 ? 1.6 : 0.9, opacity: 0.9 }), interactive: false }).addTo(m);
+      L.geoJSON(bm.land, { pane, style: { color: css('--map-coast'), weight: 0.8, fillColor: css('--map-land'), fillOpacity: 1 }, interactive: false }).addTo(m);
+      L.geoJSON(bm.provinces, { pane, style: { color: css('--map-border'), weight: 0.7, dashArray: '2 3', fill: false }, interactive: false }).addTo(m);
+      L.geoJSON(bm.lakes, { pane, style: { color: css('--map-water'), weight: 0.5, fillColor: css('--map-water'), fillOpacity: 0.9 }, interactive: false }).addTo(m);
+      L.geoJSON(bm.rivers, { pane, style: (f) => ({ color: css('--map-river'), weight: (f?.properties?.rank ?? 6) <= 3 ? 1.6 : 0.9, opacity: 0.9 }), interactive: false }).addTo(m);
     }).catch(() => { /* map still usable without basemap */ });
     return () => { m.remove(); map.current = null; };
   }, [compact]);
@@ -102,7 +123,25 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 
     const m = map.current; const layer = pinLayer.current;
     if (!m || !layer) return;
     layer.clearLayers();
-    if (reveal) {
+    // Other players' guesses: many points, so drawn on a canvas renderer underneath everything else.
+    if (others?.length) {
+      const renderer = L.canvas({ padding: 0.5 });
+      const color = css('--vermilion-dark');
+      for (const o of others) L.circleMarker([o.lat, o.lon], { renderer, radius: 2.2, stroke: false, fillColor: color, fillOpacity: 0.5, interactive: false }).addTo(layer);
+    }
+    if (markers?.length) {
+      const b = L.latLngBounds([]);
+      for (const mk of markers) {
+        if (mk.pin) {
+          L.polyline([[mk.pin.lat, mk.pin.lon], [mk.lat, mk.lon]], { color: css('--ink-2'), weight: 1.2, dashArray: '4 4', opacity: 0.7, interactive: false }).addTo(layer);
+          L.circleMarker([mk.pin.lat, mk.pin.lon], { radius: 4, color: '#fff', weight: 1.5, fillColor: css('--azurite'), fillOpacity: 1, interactive: false }).addTo(layer);
+          b.extend([mk.pin.lat, mk.pin.lon]);
+        }
+        L.marker([mk.lat, mk.lon], { icon: L.divIcon({ className: 'map-seal-n', html: `<span>${mk.n}</span>`, iconSize: [22, 22], iconAnchor: [11, 11] }), interactive: false }).addTo(layer);
+        b.extend([mk.lat, mk.lon]);
+      }
+      if (b.isValid()) m.flyToBounds(b.pad(0.08), { ...fit(), maxZoom: 6, duration: 0.6 } as L.FitBoundsOptions);
+    } else if (reveal) {
       const a = reveal.answer;
       // The accepted area: real boundaries when available, otherwise the uncertainty circle.
       const style = { color: css('--vermilion'), weight: 2, fillColor: css('--vermilion'), fillOpacity: 0.16, interactive: false };
@@ -111,6 +150,13 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 
         : L.circle([a.lat, a.lon], { ...style, radius: a.radiusKm * 1000 });
       shape.addTo(layer);
       L.marker([a.lat, a.lon], { icon: pinIcon('pin-answer', '印'), interactive: false }).addTo(layer);
+      if (reveal.label) {
+        const c = shape.getBounds().getCenter();
+        L.marker([c.lat, Math.min(shape.getBounds().getWest(), a.lon)], {
+          interactive: false,
+          icon: L.divIcon({ className: 'map-area-label', html: `<strong>${escapeHtml(reveal.label.title)}</strong>${reveal.label.sub ? `<em>${escapeHtml(reveal.label.sub)}</em>` : ''}`, iconSize: [0, 0] }),
+        }).addTo(layer);
+      }
       // Frame the whole attributed area plus the player's pin.
       const b = shape.getBounds();
       if (reveal.pin) {
@@ -123,12 +169,12 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 
       const mk = L.marker([pin.lat, pin.lon], { icon: pinIcon('pin-guess'), draggable: true, autoPan: true }).addTo(layer);
       mk.on('dragend', () => { const ll = mk.getLatLng(); onPinRef.current?.({ lat: ll.lat, lon: ll.lng }); });
     }
-  }, [pin?.lat, pin?.lon, reveal]);
+  }, [pin?.lat, pin?.lon, reveal, others, markers]);
 
   // Reset to the default view for each new object.
   useEffect(() => {
-    if (!reveal && !pin && el.current && el.current.clientWidth > 0) map.current?.fitBounds(CHINA_BOUNDS, fit());
-  }, [reveal, pin, compact]);
+    if (!reveal && !pin && !markers?.length && el.current && el.current.clientWidth > 0) map.current?.fitBounds(CHINA_BOUNDS, fit());
+  }, [reveal, pin, compact, markers]);
 
   // When the map becomes visible (mobile tab) or its container resizes, re-measure; if nothing is placed
   // yet, re-fit the default view (fitting a hidden, zero-size map gives a useless zoom level).

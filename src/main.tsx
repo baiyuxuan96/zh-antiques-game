@@ -18,10 +18,8 @@ const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { path: '/', element: <Home /> },
-      { path: '/play/daily', element: <PlayDaily mode="daily" /> },
-      { path: '/play/daily/:date', element: <PlayDaily mode="daily" /> },
-      { path: '/play/short', element: <PlayDaily mode="short" /> },
-      { path: '/play/short/:date', element: <PlayDaily mode="short" /> },
+      { path: '/play/daily', element: <PlayDaily /> },
+      { path: '/play/daily/:date', element: <PlayDaily /> },
       { path: '/object/:id', element: <ObjectPage /> },
       { path: '/about', element: <About /> },
       { path: '*', element: <NotFound /> },

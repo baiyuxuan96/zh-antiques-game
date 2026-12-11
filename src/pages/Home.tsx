@@ -2,14 +2,13 @@ import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n';
 import { useIndex, today } from '../game/hooks';
 import { sessionKey, sessionMax, sessionTotal, store, type Session } from '../game/storage';
-import { DAILY_SIZE, SHORT_SIZE } from '../../shared/daily';
+import { DAILY_SIZE } from '../../shared/daily';
 
 export function Home() {
   const { t, num } = useI18n();
   const idx = useIndex();
   const date = today();
   const daily = store.get<Session>(sessionKey('daily', date));
-  const short = store.get<Session>(sessionKey('short', date));
 
   const status = (s: Session | null, size: number) => {
     if (!s || s.rounds.length === 0) return { label: t('home.play'), note: null };
@@ -17,7 +16,6 @@ export function Home() {
     return { label: t('home.review'), note: t('home.doneScore', { score: num(sessionTotal(s)), max: num(sessionMax(s)) }) };
   };
   const d = status(daily, DAILY_SIZE);
-  const sh = status(short, SHORT_SIZE);
   const full = idx.status === 'ready' ? idx.data.objects.filter((o) => o.g <= 4).length : null;
   const museums = idx.status === 'ready' ? new Set(idx.data.objects.map((o) => o.m)).size : null;
 
@@ -36,12 +34,6 @@ export function Home() {
           <span className="card-desc">{t('home.daily.desc')}</span>
           {d.note && <span className="card-note">{d.note}</span>}
           <span className="btn btn-primary">{d.label} →</span>
-        </Link>
-        <Link to="/play/short" className="card">
-          <span className="card-kicker">{t('home.short.title')}</span>
-          <span className="card-desc">{t('home.short.desc')}</span>
-          {sh.note && <span className="card-note">{sh.note}</span>}
-          <span className="btn">{sh.label} →</span>
         </Link>
       </section>
 

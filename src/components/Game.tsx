@@ -159,7 +159,7 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
 }
 
 /** Place / time / round score, shown under the image after a guess. */
-function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameObject; round: RoundRecord; timeOnly: boolean; hasArea: boolean }) {
+export function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameObject; round: RoundRecord; timeOnly: boolean; hasArea: boolean }) {
   const { t, num } = useI18n();
   // With real boundaries, distanceKm is the distance to the border (0 = inside); otherwise to the centre.
   const tol = hasArea ? 0 : o.geo.lat !== null ? Math.round(geoTolerance({ lat: o.geo.lat, lon: o.geo.lon!, radiusKm: o.geo.radiusKm, precision: o.geo.precision })) : 0;

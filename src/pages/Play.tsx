@@ -3,9 +3,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { DAILY_EPOCH, chinaDate } from '../../shared/daily';
 import { useI18n } from '../i18n';
 import { dailyIds, useObjects, today } from '../game/hooks';
-import { sessionKey, store, type RoundRecord, type Session, type SessionMode } from '../game/storage';
+import { sessionKey, store, type RoundRecord, type Session } from '../game/storage';
 import { Game } from '../components/Game';
 import { Results } from '../components/Results';
+import { submitGuess } from '../game/players';
 
 /** Runs a session to completion and shows its results. Progress is saved after every object. */
 export function SessionRunner({ initial, heading, onAgain }: { initial: Session; heading: string; onAgain?: () => void }) {
@@ -20,6 +21,8 @@ export function SessionRunner({ initial, heading, onAgain }: { initial: Session;
   if (objs.status === 'error') return <p className="error">{t('error.load')}</p>;
 
   const onRound = (r: RoundRecord) => {
+    // Share today's guesses with other players (only for the live daily challenge, never replays).
+    if (session.mode === 'daily' && session.date === chinaDate()) submitGuess(session.date, session.rounds.length, r.id, r);
     setSession((s) => {
       const next = { ...s, rounds: [...s.rounds, r] };
       store.set(next.key, next);
@@ -31,7 +34,8 @@ export function SessionRunner({ initial, heading, onAgain }: { initial: Session;
   return <Game session={session} objects={objs.data} onRound={onRound} onFinish={() => { setShowResults(true); window.scrollTo({ top: 0 }); }} />;
 }
 
-export function PlayDaily({ mode }: { mode: Exclude<SessionMode, 'practice'> }) {
+export function PlayDaily() {
+  const mode = 'daily' as const;
   const { date: dateParam } = useParams();
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -44,14 +48,14 @@ export function PlayDaily({ mode }: { mode: Exclude<SessionMode, 'practice'> }) 
     const key = sessionKey(mode, date);
     const saved = store.get<Session>(key);
     if (saved) { setSession(saved); return; }
-    dailyIds(date, mode === 'short').then((ids) => {
+    dailyIds(date).then((ids) => {
       const s: Session = { key, mode, date, ids, rounds: [], createdAt: Date.now() };
       store.set(key, s);
       setSession(s);
     }, () => setError(t('error.load')));
-  }, [date, mode]);
+  }, [date]);
 
   if (error) return <div className="page"><p className="error">{error}</p><button className="btn" onClick={() => navigate('/')}>{t('results.home')}</button></div>;
   if (!session) return <p className="loading">{t('common.loading')}</p>;
-  return <SessionRunner initial={session} heading={t(mode === 'short' ? 'results.short' : 'results.daily', { date })} />;
+  return <SessionRunner initial={session} heading={t('results.daily', { date })} />;
 }

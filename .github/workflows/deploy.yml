@@ -28,6 +28,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # "Today's players" (optional): set these as repository variables (Settings → Secrets and
+          # variables → Actions → Variables). The anon key is public by design; access is limited by
+          # row-level security (supabase/schema.sql). Without them the feature stays off.
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
