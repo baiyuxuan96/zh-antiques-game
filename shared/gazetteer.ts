@@ -74,7 +74,7 @@ const PROVINCES: ProvDef[] = [
   ['qinghai', 'Qinghai', '青海', '青海', 35.7, 97.0, 480, 'northwest', ['tsinghai', 'kokonor']],
   ['xinjiang', 'Xinjiang', '新疆', '新疆', 41.5, 85.0, 850, 'northwest', ['sinkiang', 'turfan', 'turpan', 'khotan', 'kucha']],
   ['taiwan', 'Taiwan', '台湾', '臺灣', 23.7, 121.0, 150, 'east', ['formosa']],
-  ['hongkong', 'Hong Kong', '香港', '香港', 22.3, 114.17, 30, 'south', []],
+  ['hongkong', 'Hong Kong', '香港', '香港', 22.38, 114.13, 30, 'south', []],
 ];
 
 // ── Cities & archaeological sites (precision 1) ──
@@ -96,7 +96,7 @@ const CITIES: CityDef[] = [
   ['city-datong', 'Datong', '大同', '大同', 40.08, 113.30, 25, 'north', [/\bdatong\b/i, /\byungang\b/i], ['大同', '雲岡', '云冈']],
   ['city-dunhuang', 'Dunhuang', '敦煌', '敦煌', 40.14, 94.66, 30, 'northwest', [/\bdunhuang\b/i, /\btun-?huang\b/i], ['敦煌']],
   ['city-fuzhou', 'Fuzhou', '福州', '福州', 26.07, 119.30, 25, 'east', [/\bfuzhou\b/i, /\bfoochow\b/i], ['福州']],
-  ['city-quanzhou', 'Quanzhou', '泉州', '泉州', 24.87, 118.68, 25, 'east', [/\bquanzhou\b/i], ['泉州']],
+  ['city-quanzhou', 'Quanzhou', '泉州', '泉州', 24.91, 118.59, 25, 'east', [/\bquanzhou\b/i], ['泉州']],
   ['city-huizhou', 'Huizhou (She county)', '徽州（歙县）', '徽州（歙縣）', 29.87, 118.43, 30, 'east', [/\bhuizhou\b/i, /\bshexian\b/i, /\bshe county\b/i], ['徽州', '歙縣', '歙县']],
   ['city-houma', 'Houma', '侯马', '侯馬', 35.62, 111.36, 25, 'north', [/\bhouma\b/i], ['侯馬', '侯马']],
   ['city-baoji', 'Baoji (Zhouyuan)', '宝鸡（周原）', '寶雞（周原）', 34.36, 107.24, 40, 'northwest', [/\bbaoji\b/i, /\bzhouyuan\b/i, /\bfufeng\b/i, /\bqishan\b/i], ['寶雞', '宝鸡', '周原', '扶風', '扶风']],
@@ -137,11 +137,11 @@ const KILNS: KilnDef[] = [
   ['kiln-yixing', 'Yixing', '宜兴', '宜興', 31.36, 119.82, 25, 1, 'east', [/\byixing\b/i, /\bi-?hsing\b/i], ['宜興', '宜兴']],
   ['kiln-xing', 'Xing kilns (Neiqiu)', '邢窑（内丘）', '邢窯（內丘）', 37.29, 114.51, 30, 1, 'north', [/\bxing ware\b/i, /\bxing kiln/i, /\bhsing ware\b/i], ['邢窯', '邢窑']],
   ['kiln-gongxian', 'Gongxian kilns (Gongyi)', '巩县窑（巩义）', '鞏縣窯（鞏義）', 34.75, 112.98, 30, 1, 'central', [/gongxian/i, /\bgongyi\b/i, /kung-?hsien/i], ['鞏縣', '巩县', '鞏義', '巩义']],
-  ['kiln-guan-hangzhou', 'Southern Song Guan kilns (Hangzhou)', '南宋官窑（杭州）', '南宋官窯（杭州）', 30.21, 120.16, 60, 2, 'east', [/\bguan ware\b/i, /\bkuan ware\b/i], ['官窯', '官窑']],
+  ['kiln-guan-hangzhou', 'Southern Song Guan kilns (Hangzhou)', '南宋官窑（杭州）', '南宋官窯（杭州）', 30.22, 120.12, 60, 2, 'east', [/\bguan ware\b/i, /\bkuan ware\b/i], ['官窯', '官窑']],
   ['kiln-ge', 'Ge ware (production site disputed, Zhejiang)', '哥窑（窑址有争议，浙江）', '哥窯（窯址有爭議，浙江）', 29.3, 120.0, 220, 3, 'east', [/\bge ware\b/i, /\bko ware\b/i], ['哥窯', '哥窑']],
   ['kiln-qingbai', 'Qingbai wares (mainly Jingdezhen region)', '青白瓷（主要为景德镇一带）', '青白瓷（主要為景德鎮一帶）', 29.29, 117.21, 150, 2, 'east', [/qingbai/i, /ch'?ing-?pai/i, /yingqing/i, /ying-?ch'?ing/i], ['青白瓷', '青白釉', '影青']],
   ['kiln-zhangzhou', 'Zhangzhou kilns (Pinghe), "Swatow" ware', '漳州窑（平和）', '漳州窯（平和）', 24.37, 117.31, 40, 1, 'east', [/zhangzhou/i, /\bswatow\b/i], ['漳州', '平和窯', '平和窑']],
-  ['kiln-shiwan', 'Shiwan kilns (Foshan)', '石湾窑（佛山）', '石灣窯（佛山）', 23.0, 113.1, 20, 1, 'south', [/\bshiwan\b/i], ['石灣', '石湾']],
+  ['kiln-shiwan', 'Shiwan kilns (Foshan)', '石湾窑（佛山）', '石灣窯（佛山）', 23.03, 113.06, 20, 1, 'south', [/\bshiwan\b/i], ['石灣', '石湾']],
   ['kiln-tongchuan-huangbao', 'Huangbao kilns', '黄堡窑', '黃堡窯', 35.05, 109.07, 25, 1, 'northwest', [/huangbao/i], ['黃堡', '黄堡']],
   ['kiln-henan', 'Henan kilns', '河南诸窑', '河南諸窯', 34.3, 113.3, 180, 2, 'central', [/\bhenan ware\b/i, /\bhenan-?type\b/i], []],
 ];

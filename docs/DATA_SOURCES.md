@@ -58,3 +58,7 @@ An object enters the game only if it has: an image under an explicit open licenc
 | 5 | Uncertain | — | "China" only, find-spot only → chronology-only |
 
 Each object stores **how** its place was determined (`geo.basis`), the museum text that triggered it (`geo.evidence`), the field it came from, a confidence level, and any find-spot separately. Museum fields are never overwritten; all interpretation happens in `scripts/ingest/normalize.ts` so the rules are identical for every museum. See `docs/DATA_REPORT.md` for the current numbers.
+
+## Place boundaries
+
+Accepted answer areas use real administrative boundaries from [geoBoundaries](https://www.geoboundaries.org): China ADM1 provinces (public domain) and ADM2 county-level units (Open Data Commons PDDL, source: National Administration of Surveying, Mapping and Geoinformation of China). `scripts/build-places.ts` resolves every gazetteer place to a union of these polygons (rules in `shared/areas.ts`), simplifies them to a 1.5 km tolerance and writes `public/data/places.json` (~250 KB). It prints `data/reports/places.txt`, listing the county each city or kiln resolved to, and fails the tests if any place's marker falls outside its own area. County names in the data are sometimes dated or misspelled, so places are resolved by their coordinates rather than by name, except for three explicitly named cases where a point sits on a coarsely simplified border.

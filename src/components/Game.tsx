@@ -7,9 +7,10 @@ import { Link } from 'react-router-dom';
 import type { GameObject } from '../../shared/types';
 import { PERIOD_BY_ID, formatRange } from '../../shared/periods';
 import { nearestProvince } from '../../shared/gazetteer';
-import { scoreChrono, scoreGeo, geoTolerance, MAX_PART, band } from '../../shared/scoring';
+import { scoreChrono, scoreGeo, scoreGeoArea, geoTolerance, MAX_PART, band } from '../../shared/scoring';
+import type { AreaGeometry } from '../../shared/geometry';
 import { useI18n } from '../i18n';
-import { preloadImage } from '../game/data';
+import { loadPlaces, preloadImage } from '../game/data';
 import type { RoundRecord, Session } from '../game/storage';
 import { ObjectViewer } from './ObjectViewer';
 import { MapPicker, type LatLon } from './MapPicker';
@@ -37,6 +38,10 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
   const [periodId, setPeriodId] = useState<string | null>(null);
   const revealing = revealIdx !== null;
   const round = revealing ? session.rounds[revealIdx] : null;
+  const [places, setPlaces] = useState<Record<string, AreaGeometry>>({});
+  useEffect(() => { loadPlaces().then(setPlaces); }, []);
+  /** Boundary polygons of the accepted area for the current object (empty → circle fallback). */
+  const areas = useMemo(() => (obj?.geo.areaIds ?? []).map((id) => places[id]).filter(Boolean), [obj, places]);
 
   // Full-screen mode: hide the site header/footer while playing.
   useEffect(() => {
@@ -53,8 +58,8 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
   }, [idx, revealing, objects]);
 
   const reveal = useMemo(() => (revealing && obj && obj.geo.lat !== null && !timeOnly
-    ? { answer: { lat: obj.geo.lat, lon: obj.geo.lon!, radiusKm: obj.geo.radiusKm }, pin: round?.pin ?? null }
-    : null), [revealing, obj, round, timeOnly]);
+    ? { answer: { lat: obj.geo.lat, lon: obj.geo.lon!, radiusKm: obj.geo.radiusKm, areas }, pin: round?.pin ?? null }
+    : null), [revealing, obj, round, timeOnly, areas]);
 
   if (!obj) return null;
 
@@ -64,7 +69,9 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
     const p = PERIOD_BY_ID[periodId];
     const chrono = scoreChrono({ start: p.start, end: p.end }, obj.date);
     const geo = !timeOnly && pin && obj.geo.lat !== null
-      ? scoreGeo(pin, { lat: obj.geo.lat, lon: obj.geo.lon!, radiusKm: obj.geo.radiusKm, precision: obj.geo.precision })
+      ? (areas.length
+        ? scoreGeoArea(pin, areas)
+        : scoreGeo(pin, { lat: obj.geo.lat, lon: obj.geo.lon!, radiusKm: obj.geo.radiusKm, precision: obj.geo.precision }))
       : null;
     onRound({ id: obj.id, pin: timeOnly ? null : pin, periodId, geoPoints: geo?.points ?? null, chronoPoints: chrono.points, distanceKm: geo ? Math.round(geo.distanceKm) : null, gapYears: chrono.gapYears });
     setRevealIdx(idx);
@@ -127,7 +134,7 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
 
         <aside className={`play-panel ${revealing ? 'is-revealed' : ''}`}>
           <ObjectViewer object={obj} />
-          {revealing && round && <Stamps object={obj} round={round} timeOnly={timeOnly} />}
+          {revealing && round && <Stamps object={obj} round={round} timeOnly={timeOnly} hasArea={areas.length > 0} />}
           {revealing && <ObjectInfo object={obj} />}
         </aside>
 
@@ -152,16 +159,17 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
 }
 
 /** Place / time / round score, shown under the image after a guess. */
-function Stamps({ object: o, round, timeOnly }: { object: GameObject; round: RoundRecord; timeOnly: boolean }) {
+function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameObject; round: RoundRecord; timeOnly: boolean; hasArea: boolean }) {
   const { t, num } = useI18n();
-  const tol = o.geo.lat !== null ? Math.round(geoTolerance({ lat: o.geo.lat, lon: o.geo.lon!, radiusKm: o.geo.radiusKm, precision: o.geo.precision })) : 0;
+  // With real boundaries, distanceKm is the distance to the border (0 = inside); otherwise to the centre.
+  const tol = hasArea ? 0 : o.geo.lat !== null ? Math.round(geoTolerance({ lat: o.geo.lat, lon: o.geo.lon!, radiusKm: o.geo.radiusKm, precision: o.geo.precision })) : 0;
   const total = (round.geoPoints ?? 0) + round.chronoPoints;
   return (
     <div className="stamps">
       {!timeOnly && round.geoPoints !== null && (
         <div className="stamp stamp-place">
           <strong>{num(round.geoPoints)}</strong>
-          <span>{round.distanceKm !== null && round.distanceKm <= tol ? t('reveal.inside') : `${num(round.distanceKm ?? 0)} ${t('common.km')}`}</span>
+          <span>{round.distanceKm !== null && round.distanceKm <= tol ? t('reveal.inside') : t('reveal.distance', { km: num(round.distanceKm ?? 0) })}</span>
           <em>{t('reveal.place')}</em>
         </div>
       )}

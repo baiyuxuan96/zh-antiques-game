@@ -143,3 +143,42 @@ describe('translations', () => {
     for (const [k, v] of Object.entries(zhHans)) expect(tradOnly.test(v), `${k}: ${v}`).toBe(false);
   });
 });
+
+import { readFileSync } from 'node:fs';
+import { scoreGeoArea } from '../shared/scoring';
+import { distanceToGeometryKm, pointInGeometry, type AreaGeometry } from '../shared/geometry';
+
+describe('area geometry and scoring', () => {
+  // ~1° square around (30N, 120E)
+  const square: AreaGeometry = { type: 'Polygon', coordinates: [[[119.5, 29.5], [120.5, 29.5], [120.5, 30.5], [119.5, 30.5], [119.5, 29.5]]] };
+  it('detects points inside and outside', () => {
+    expect(pointInGeometry(30, 120, square)).toBe(true);
+    expect(pointInGeometry(31, 120, square)).toBe(false);
+  });
+  it('measures distance to the nearest border', () => {
+    expect(distanceToGeometryKm(30, 120, square)).toBe(0);
+    expect(distanceToGeometryKm(31.5, 120, square)).toBeCloseTo(110.6, 0); // 1° of latitude north of the edge
+  });
+  it('gives full marks anywhere inside the area, fewer outside', () => {
+    expect(scoreGeoArea({ lat: 29.6, lon: 119.6 }, [square]).points).toBe(5000);
+    const out = scoreGeoArea({ lat: 32, lon: 120 }, [square]);
+    expect(out.points).toBeLessThan(5000);
+    expect(out.distanceKm).toBeGreaterThan(150);
+  });
+  it('accepts either of two areas ("Henan or Hebei")', () => {
+    const other: AreaGeometry = { type: 'Polygon', coordinates: [[[100, 40], [101, 40], [101, 41], [100, 41], [100, 40]]] };
+    expect(scoreGeoArea({ lat: 40.5, lon: 100.5 }, [square, other]).points).toBe(5000);
+  });
+  it('every gazetteer place has a boundary that contains its marker', () => {
+    const places = JSON.parse(readFileSync('public/data/places.json', 'utf8')) as Record<string, AreaGeometry>;
+    for (const p of PLACES) {
+      expect(places[p.id], p.id).toBeTruthy();
+      expect(pointInGeometry(p.lat, p.lon, places[p.id]), p.id).toBe(true);
+    }
+  });
+  it('a pin in Beijing’s urban area is inside the Beijing city boundary, one in Tianjin is not', () => {
+    const places = JSON.parse(readFileSync('public/data/places.json', 'utf8')) as Record<string, AreaGeometry>;
+    expect(pointInGeometry(39.92, 116.40, places['city-beijing'])).toBe(true);
+    expect(pointInGeometry(39.13, 117.20, places['city-beijing'])).toBe(false);
+  });
+});

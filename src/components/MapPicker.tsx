@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { PLACES } from '../../shared/gazetteer';
+import { LANDMARKS } from '../../shared/landmarks';
 import { useI18n } from '../i18n';
+import type { AreaGeometry } from '../../shared/geometry';
 
 const BASE = import.meta.env.BASE_URL;
 let basemap: Promise<Record<string, GeoJSON.FeatureCollection>> | null = null;
@@ -14,7 +16,7 @@ function loadBasemap() {
 }
 
 export interface LatLon { lat: number; lon: number }
-export interface RevealInfo { answer: LatLon & { radiusKm: number }; pin: LatLon | null }
+export interface RevealInfo { answer: LatLon & { radiusKm: number; areas?: AreaGeometry[] }; pin: LatLon | null }
 
 interface Props {
   pin: LatLon | null;
@@ -78,7 +80,7 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 
     return () => { m.remove(); map.current = null; };
   }, [compact]);
 
-  // Province labels in the current language.
+  // Province labels and city landmarks in the current language.
   useEffect(() => {
     const layer = labelLayer.current;
     if (!layer) return;
@@ -86,6 +88,12 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 
     for (const p of PLACES) {
       if (p.kind !== 'province' || ['beijing', 'tianjin', 'shanghai', 'hongkong', 'chongqing'].includes(p.id)) continue;
       L.marker([p.lat, p.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'map-label', html: `<span>${loc(p.name)}</span>`, iconSize: [0, 0] }) }).addTo(layer);
+    }
+    for (const c of LANDMARKS) {
+      L.marker([c.lat, c.lon], {
+        interactive: false, keyboard: false,
+        icon: L.divIcon({ className: `map-city tier-${c.tier} ${c.capital ? 'is-capital' : ''}`, html: `<i></i><span>${loc(c.name)}</span>`, iconSize: [0, 0] }),
+      }).addTo(layer);
     }
   }, [lang, loc]);
 
@@ -96,10 +104,15 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 
     layer.clearLayers();
     if (reveal) {
       const a = reveal.answer;
-      const circle = L.circle([a.lat, a.lon], { radius: a.radiusKm * 1000, color: css('--vermilion'), weight: 1.5, fillColor: css('--vermilion'), fillOpacity: 0.12, interactive: false }).addTo(layer);
+      // The accepted area: real boundaries when available, otherwise the uncertainty circle.
+      const style = { color: css('--vermilion'), weight: 2, fillColor: css('--vermilion'), fillOpacity: 0.16, interactive: false };
+      const shape = a.areas && a.areas.length
+        ? L.geoJSON({ type: 'FeatureCollection', features: a.areas.map((g) => ({ type: 'Feature', properties: {}, geometry: g })) } as GeoJSON.FeatureCollection, { style, interactive: false })
+        : L.circle([a.lat, a.lon], { ...style, radius: a.radiusKm * 1000 });
+      shape.addTo(layer);
       L.marker([a.lat, a.lon], { icon: pinIcon('pin-answer', '印'), interactive: false }).addTo(layer);
       // Frame the whole attributed area plus the player's pin.
-      const b = circle.getBounds();
+      const b = shape.getBounds();
       if (reveal.pin) {
         L.polyline([[reveal.pin.lat, reveal.pin.lon], [a.lat, a.lon]], { color: css('--ink-2'), weight: 1.5, dashArray: '5 5', interactive: false }).addTo(layer);
         L.marker([reveal.pin.lat, reveal.pin.lon], { icon: pinIcon('pin-guess'), interactive: false }).addTo(layer);

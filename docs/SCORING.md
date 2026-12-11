@@ -6,18 +6,26 @@ Each object is worth up to **10,000** points: **5,000** for place and **5,000** 
 
 ## Place
 
-Every playable object has an attributed point and an **uncertainty radius** that depends on how precise the attribution is (see `docs/DATA_SOURCES.md` → geographical precision).
+Every playable object has an **accepted area** made of real administrative boundaries (built by `npm run build:places` from geoBoundaries data; rules in `shared/areas.ts`):
+
+| Attribution | Accepted area |
+|---|---|
+| City, site or kiln ("Jingdezhen ware", "Anyang", painter based in Suzhou) | the county-level unit containing it, e.g. Beijing's urban core, Longquan city, Baofeng county for the Ru kilns |
+| Kiln district spread over several counties (Jun, Cizhou, Yue, qingbai) | the union of the counties around the documented production centre |
+| Province ("Zhejiang province") | the province |
+| "Henan or Hebei" | both provinces |
+| Broad region ("Northern China") | the union of its provinces |
+| Archaeological culture (Liangzhu, Hongshan …) | the counties of the culture's core distribution, clipped to the relevant provinces |
 
 ```
-tolerance = max(object radius, minimum for its precision level)
-            minimums: L1 40 km · L2 120 km · L3 300 km · L4 150 km
-excess    = max(0, distance(pin, point) − tolerance)
-points    = round(5000 × e^(−excess / 600 km))
+distance = 0 if the pin is inside the area, otherwise the distance to the area's nearest border
+points   = round(5000 × e^(−distance / 600 km))
 ```
 
-* A pin anywhere inside the attributed area scores full marks, so a player is never penalised for picking a different plausible spot inside a province, culture area or broad region.
-* Outside it, points fall smoothly: 300 km beyond the edge ≈ 3,030; 600 km ≈ 1,840; 1,200 km ≈ 680.
-* Level 5 objects ("China" only, or find-spot only) are excluded from place scoring entirely.
+* A pin anywhere inside the accepted area scores full marks.
+* Outside it, points fall smoothly with the distance to the border: 100 km ≈ 4,230; 300 km ≈ 3,030; 600 km ≈ 1,840; 1,200 km ≈ 680.
+* Level 5 objects ("China" only, or find-spot only) are never used for place scoring.
+* If boundary data were missing for a place, the game falls back to a circle of the place's uncertainty radius (`scoreGeo`).
 
 ## Time
 

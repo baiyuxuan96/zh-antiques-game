@@ -31,6 +31,7 @@ npm run ingest:npm     # National Palace Museum open API (needs a network that r
 npm run build:dataset  # normalise + quality gate + dedupe → public/data/index.json, objects/NN.json, docs/DATA_REPORT.md
 npm run build:dailies  # freeze daily challenges (past dates never change) → public/data/dailies.json
 npm run build:basemap  # Natural Earth → public/data/basemap/*.json (needs the NE zips in data/raw/naturalearth/)
+npm run build:places   # geoBoundaries → public/data/places.json, the accepted answer areas (needs chn_ADM1/ADM2 in data/raw/boundaries/)
 ```
 
 Every HTTP response is cached under `data/raw/` (git-ignored), so normalisation rules can be changed and re-run offline.

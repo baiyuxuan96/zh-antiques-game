@@ -35,6 +35,9 @@ export type GeoBasis =
 
 export interface GeoAttribution {
   placeId: string | null;        // gazetteer id
+  /** Gazetteer places whose boundaries (public/data/places.json) together form the accepted area.
+   *  Usually [placeId]; two provinces for "Henan or Hebei"; empty when there is no defensible place. */
+  areaIds: string[];
   lat: number | null;
   lon: number | null;
   radiusKm: number;              // uncertainty radius used for display + scoring tolerance

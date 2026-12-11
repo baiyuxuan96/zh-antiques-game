@@ -1,0 +1,115 @@
+beijing                      provinces: beijing
+tianjin                      provinces: tianjin
+hebei                        provinces: hebei
+shanxi                       provinces: shanxi
+neimenggu                    provinces: neimenggu
+liaoning                     provinces: liaoning
+jilin                        provinces: jilin
+heilongjiang                 provinces: heilongjiang
+shanghai                     provinces: shanghai
+jiangsu                      provinces: jiangsu
+zhejiang                     provinces: zhejiang
+anhui                        provinces: anhui
+fujian                       provinces: fujian
+jiangxi                      provinces: jiangxi
+shandong                     provinces: shandong
+henan                        provinces: henan
+hubei                        provinces: hubei
+hunan                        provinces: hunan
+guangdong                    provinces: guangdong
+guangxi                      provinces: guangxi
+hainan                       provinces: hainan
+chongqing                    provinces: chongqing
+sichuan                      provinces: sichuan
+guizhou                      provinces: guizhou
+yunnan                       provinces: yunnan
+shaanxi                      provinces: shaanxi
+gansu                        provinces: gansu
+ningxia                      provinces: ningxia
+qinghai                      provinces: qinghai
+xinjiang                     provinces: xinjiang
+taiwan                       provinces: taiwan
+hongkong                     provinces: hongkong
+city-beijing                 Beijingshi
+city-suzhou                  Shuzhoushi
+city-hangzhou                Hangzhoushi
+city-yangzhou                Yangzhoushi
+city-nanjing                 Nanjingshi
+city-songjiang               Jinshanxian
+city-shanghai                Shanghaishi
+city-guangzhou               Guangzhoushi
+city-kaifeng                 Kaifengshi
+city-luoyang                 Luoyangshi
+city-xian                    Xianshi
+city-anyang                  Anyangshi
+city-chengdu                 Chengdushi
+city-datong                  Datongshi
+city-dunhuang                Dunhuangshi
+city-fuzhou                  Fuzhoushi
+city-quanzhou                Quanzhoushi
+city-huizhou                 Shexian
+city-houma                   Houmashi
+city-baoji                   Baojishi
+city-changsha                Changshashi
+city-jingzhou                named: Shashi + Jianglingxian
+city-xuzhou                  Xuzhoushi
+city-linzi                   Ziboshi
+city-jinan                   Jinanshi
+city-qingzhou                Qingzhoushi
+city-longmen                 Luoyangshi
+city-tianlongshan            Taiyuanshi
+city-xiangtangshan           Handanshi
+city-hunyuan                 Hunyuanxian
+city-xinzheng                Xinzhengxian
+city-shouxian                Shouxian
+city-jincun                  Mengjinxian
+city-shimao                  Shenmuxian
+city-xinzheng-alt            Xinzhengxian
+city-quyang                  Quyangxian
+city-jingdezhen              Jingdezheshi
+kiln-jingdezhen              Jingdezheshi
+kiln-longquan                Longquanshi
+kiln-ru                      Baofengxian
+kiln-jun                     12 counties within 55 km in henan
+kiln-ding                    Quyangxian
+kiln-cizhou                  37 counties within 110 km in hebei/henan
+kiln-yaozhou                 Tongchuanshi
+kiln-jian                    Jianyangshi
+kiln-jizhou                  Jianshi
+kiln-yue                     13 counties within 70 km in zhejiang
+kiln-changsha                Wangchengxian
+kiln-dehua                   Dehuaxian
+kiln-yixing                  Yixingshi
+kiln-xing                    Neiqiuxian
+kiln-gongxian                Gongxian
+kiln-guan-hangzhou           named: Hangzhoushi
+kiln-ge                      provinces: zhejiang
+kiln-qingbai                 25 counties within 140 km in jiangxi
+kiln-zhangzhou               Pinghexian
+kiln-shiwan                  named: Foshanshi
+kiln-tongchuan-huangbao      Tongchuanshi
+kiln-henan                   provinces: henan
+culture-yangshao             231 counties within 380 km in henan/shaanxi/shanxi
+culture-majiayao             75 counties within 300 km in gansu/qinghai/ningxia
+culture-hongshan             38 counties within 220 km in liaoning/neimenggu/hebei
+culture-dawenkou             113 counties within 230 km in shandong/jiangsu/anhui/henan
+culture-liangzhu             46 counties within 140 km in zhejiang/jiangsu/shanghai
+culture-longshan             provinces: shandong
+culture-shijiahe             25 counties within 140 km in hubei
+culture-qijia                71 counties within 280 km in gansu/qinghai/ningxia
+site-erlitou                 13 counties within 60 km in henan
+site-sanxingdui              7 counties within 40 km in sichuan
+culture-dian                 16 counties within 90 km in yunnan
+region-north                 provinces: beijing, tianjin, hebei, shanxi, shandong, henan, shaanxi
+region-south                 provinces: guangdong, guangxi, fujian, hainan, hongkong, jiangxi, hunan
+region-central-plains        provinces: henan
+region-jiangnan              93 counties within 200 km in jiangsu/zhejiang/shanghai/anhui
+region-southeast             provinces: zhejiang, fujian
+region-northwest             provinces: shaanxi, gansu, ningxia, qinghai, xinjiang
+region-northeast             provinces: liaoning, jilin, heilongjiang
+region-southwest             provinces: sichuan, chongqing, guizhou, yunnan
+region-sichuan-basin         99 counties within 230 km in sichuan/chongqing
+region-yellow-river          provinces: gansu, ningxia, shaanxi, shanxi, henan, shandong
+region-yangzi                provinces: sichuan, chongqing, hubei, hunan, jiangxi, anhui, jiangsu, shanghai
+region-lake-tai              37 counties within 120 km in jiangsu/zhejiang/shanghai
+region-ordos                 38 counties within 230 km in neimenggu/shaanxi/shanxi/ningxia

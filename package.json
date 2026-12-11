@@ -18,6 +18,7 @@
     "build:dataset": "tsx scripts/build-dataset.ts",
     "build:dailies": "tsx scripts/build-dailies.ts",
     "build:basemap": "tsx scripts/build-basemap.ts",
+    "build:places": "tsx scripts/build-places.ts",
     "data": "npm run build:dataset && npm run build:dailies"
   },
   "dependencies": {

@@ -2,6 +2,7 @@
 // chronology-only objects (loaded on demand), and object shards fetched by stable id hash.
 import type { GameObject, IndexEntry } from '../../shared/types';
 import { shardFile, shardOf } from '../../shared/shards';
+import type { AreaGeometry } from '../../shared/geometry';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -30,6 +31,13 @@ export function loadFullIndex(): Promise<IndexFile> {
     .then(([a, b]) => ({ ...a, objects: [...a.objects, ...b.objects] }))
     .catch((e) => { fullIndexPromise = null; throw e; });
   return fullIndexPromise;
+}
+
+let placesPromise: Promise<Record<string, AreaGeometry>> | null = null;
+/** Boundary polygons of every gazetteer place (built by scripts/build-places.ts). */
+export function loadPlaces(): Promise<Record<string, AreaGeometry>> {
+  placesPromise ??= getJson<Record<string, AreaGeometry>>('data/places.json').catch(() => { placesPromise = null; return {}; });
+  return placesPromise;
 }
 
 export function loadDailies(): Promise<Record<string, string[]>> {

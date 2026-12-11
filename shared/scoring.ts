@@ -3,6 +3,7 @@
 // Each object is worth up to 10,000 points: 5,000 for place, 5,000 for time.
 
 import { haversineKm } from './gazetteer';
+import { distanceToGeometryKm, type AreaGeometry } from './geometry';
 import type { GeoPrecision } from './types';
 
 export const MAX_PART = 5000;
@@ -19,6 +20,16 @@ export function geoTolerance(a: GeoAnswer): number {
   return Math.max(a.radiusKm, GEO_MIN_TOLERANCE[a.precision]);
 }
 
+/**
+ * Place score against real boundaries: full marks anywhere inside the accepted area (a county, a
+ * province, a culture area …); outside it, points fall with the distance to the area's nearest border.
+ */
+export function scoreGeoArea(guess: { lat: number; lon: number }, areas: AreaGeometry[]): { points: number; distanceKm: number } {
+  const distanceKm = Math.min(...areas.map((g) => distanceToGeometryKm(guess.lat, guess.lon, g)));
+  return { points: Math.round(MAX_PART * Math.exp(-distanceKm / GEO_DECAY_KM)), distanceKm };
+}
+
+/** Fallback when no boundary is available: a circle of the place's uncertainty radius. */
 export function scoreGeo(guess: { lat: number; lon: number }, answer: GeoAnswer): { points: number; distanceKm: number; excessKm: number } {
   const distanceKm = haversineKm(guess.lat, guess.lon, answer.lat, answer.lon);
   const excessKm = Math.max(0, distanceKm - geoTolerance(answer));

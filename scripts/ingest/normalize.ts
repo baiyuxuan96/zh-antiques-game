@@ -118,10 +118,10 @@ const UNCERTAIN_WORDS = /\b(probably|possibly|perhaps|likely|attributed)\b/i;
 const NON_CHINA_ALTERNATIVE = /\b(korea|japan|vietnam|thailand|tibet|nepal|india|mongolia|central asia)\b.*\bor\b|\bor\b.*\b(korea|japan|vietnam|thailand|tibet|nepal|india|central asia)\b/i;
 
 function fromPlace(p: Place, basis: GeoAttribution['basis'], confidence: Confidence, evidence: string, evidenceField: string, radiusOverride?: number): GeoAttribution {
-  return { placeId: p.id, lat: p.lat, lon: p.lon, radiusKm: radiusOverride ?? p.radiusKm, precision: p.precision, confidence, basis, evidence, evidenceField };
+  return { placeId: p.id, areaIds: [p.id], lat: p.lat, lon: p.lon, radiusKm: radiusOverride ?? p.radiusKm, precision: p.precision, confidence, basis, evidence, evidenceField };
 }
 
-const NONE = (reason: string): GeoAttribution => ({ placeId: null, lat: null, lon: null, radiusKm: 0, precision: 5, confidence: 'low', basis: 'none', evidence: reason, evidenceField: '' });
+const NONE = (reason: string): GeoAttribution => ({ placeId: null, areaIds: [], lat: null, lon: null, radiusKm: 0, precision: 5, confidence: 'low', basis: 'none', evidence: reason, evidenceField: '' });
 
 function resolveGeo(rec: SourceRecord, periodIds: string[], cat: Category | undefined, date: { earliest: number; latest: number }): GeoAttribution {
   // 1. Explicit place of origin.
@@ -138,7 +138,7 @@ function resolveGeo(rec: SourceRecord, periodIds: string[], cat: Category | unde
           const [a, b] = provinces;
           const lat = (a.place.lat + b.place.lat) / 2; const lon = (a.place.lon + b.place.lon) / 2;
           const r = haversineKm(a.place.lat, a.place.lon, b.place.lat, b.place.lon) / 2 + Math.max(a.place.radiusKm, b.place.radiusKm);
-          return { placeId: null, lat, lon, radiusKm: Math.round(r), precision: 3, confidence: 'medium', basis: 'museum-origin', evidence: origin, evidenceField: rec.originField ?? 'origin' };
+          return { placeId: null, areaIds: [a.place.id, b.place.id], lat, lon, radiusKm: Math.round(r), precision: 3, confidence: 'medium', basis: 'museum-origin', evidence: origin, evidenceField: rec.originField ?? 'origin' };
         }
         return fromPlace(hits[0].place, 'museum-origin', conf, origin, rec.originField ?? 'origin');
       }
