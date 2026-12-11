@@ -76,7 +76,9 @@ shared database; the site uses [Supabase](https://supabase.com)'s free tier thro
 1. Create a Supabase project, open **SQL Editor**, paste and run [`supabase/schema.sql`](supabase/schema.sql).
    It creates the `guesses` table with row-level security: anyone may add a guess for today and read
    guesses; nobody can edit or delete them through the API; one guess per browser per object.
-2. In **Project Settings → API**, copy the *Project URL* and the *anon public* key.
+2. Copy the *Project URL* (`https://<project-id>.supabase.co`, also under **Settings → Data API**) and the
+   **Publishable key** (`sb_publishable_…`, under **Settings → API Keys**; older projects call it the *anon public* key).
+   Never use the secret key.
 3. In the GitHub repository: **Settings → Secrets and variables → Actions → Variables**, add
    `SUPABASE_URL` and `SUPABASE_ANON_KEY`, then re-run the deploy workflow.
    Locally, put `VITE_SUPABASE_URL=…` and `VITE_SUPABASE_ANON_KEY=…` in `.env.local`.

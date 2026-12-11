@@ -32,7 +32,13 @@ function clientId(): string {
   } catch { return crypto.randomUUID(); }
 }
 
-const headers = () => ({ apikey: KEY!, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' });
+// New-style publishable keys (sb_publishable_…) go only in the apikey header; legacy anon keys are JWTs
+// and are also sent as a bearer token.
+const headers = (): Record<string, string> => ({
+  apikey: KEY!,
+  ...(KEY!.startsWith('sb_') ? {} : { Authorization: `Bearer ${KEY}` }),
+  'Content-Type': 'application/json',
+});
 
 /** Record a guess (fire-and-forget; failures never affect the game). */
 export function submitGuess(day: string, idx: number, objectId: string, r: RoundRecord): void {
