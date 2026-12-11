@@ -8,7 +8,7 @@ import { useI18n } from '../i18n';
 import type { RoundRecord } from '../game/storage';
 
 /** Both place and time above this earn the seal. */
-export const SEAL_ABOVE = 4500;
+export const SEAL_ABOVE = 4000;
 
 export const SEALS = [
   { id: 'yilin-zhenshang', text: '藝林真賞' },
