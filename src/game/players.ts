@@ -6,6 +6,7 @@
 // In development, ?demoPlayers adds synthetic guesses so the results page can be checked without a backend.
 
 import type { RoundRecord } from './storage';
+import { roundPoints } from '../../shared/scoring';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -93,7 +94,7 @@ export function computeStats(all: PlayerGuess[], me: RoundRecord | undefined): P
     medianMissKm: misses.length ? misses[Math.floor(misses.length / 2)] : null,
     rightDates: pct(all.filter((g) => g.gap_years === 0).length),
     commonPeriod: common,
-    average: Math.round(all.reduce((a, g) => a + (g.geo_points ?? 0) + g.chrono_points, 0) / all.length),
+    average: Math.round(all.reduce((a, g) => a + roundPoints(g.geo_points, g.chrono_points), 0) / all.length),
   };
 }
 

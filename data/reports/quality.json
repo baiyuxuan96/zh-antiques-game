@@ -1,44 +1,46 @@
 {
-  "generated": "2026-12-11T12:42:01.510Z",
+  "generated": "2026-12-11T13:07:16.653Z",
   "museums": {
     "npm": {
       "source": 93725,
-      "full": 8757,
-      "chronologyOnly": 34037,
-      "rejected": 42784,
+      "full": 8768,
+      "chronologyOnly": 34023,
+      "rejected": 42787,
       "byPrecision": {
-        "1": 7152,
-        "2": 1178,
+        "1": 7162,
+        "2": 1179,
         "3": 51,
         "4": 376,
-        "5": 34037
+        "5": 34023
       },
       "byBasis": {
-        "none": 34037,
-        "workshop-attribution": 6391,
+        "none": 34023,
+        "workshop-attribution": 6383,
         "kiln-attribution": 1080,
         "museum-culture": 376,
+        "museum-description": 19,
         "artist-activity": 910
       }
     },
     "cma": {
       "source": 2818,
-      "full": 617,
-      "chronologyOnly": 1854,
+      "full": 620,
+      "chronologyOnly": 1851,
       "rejected": 49,
       "byPrecision": {
-        "1": 327,
-        "2": 217,
+        "1": 328,
+        "2": 219,
         "3": 71,
         "4": 2,
-        "5": 1854
+        "5": 1851
       },
       "byBasis": {
-        "none": 1854,
+        "none": 1851,
         "artist-activity": 69,
         "museum-origin": 470,
         "kiln-attribution": 76,
-        "museum-culture": 2
+        "museum-culture": 2,
+        "museum-description": 3
       }
     },
     "met": {
@@ -88,7 +90,7 @@
   "rejections": {
     "npm": {
       "no-date": 40386,
-      "not-chinese": 1363,
+      "not-chinese": 1366,
       "date-too-vague": 1032,
       "no-title": 3
     },
@@ -8708,23 +8710,23 @@
     "aic-238473 ~ aic-238472"
   ],
   "totals": {
-    "objects": 48882,
-    "full": 10108,
-    "chronologyOnly": 38774,
+    "objects": 48879,
+    "full": 10122,
+    "chronologyOnly": 38757,
     "duplicates": 8526
   },
   "fullByBand": [
     [
       "ming",
-      4125
+      4128
     ],
     [
       "qing",
-      3939
+      3949
     ],
     [
       "song",
-      1038
+      1039
     ],
     [
       "neolithic",
@@ -8782,7 +8784,7 @@
   "fullByCategory": [
     [
       "ceramics",
-      8275
+      8284
     ],
     [
       "painting",
@@ -8814,7 +8816,7 @@
     ],
     [
       "textile",
-      8
+      9
     ],
     [
       "print",
@@ -8822,11 +8824,11 @@
     ],
     [
       "enamel",
-      4
+      6
     ],
     [
       "furniture",
-      2
+      4
     ],
     [
       "stone",
@@ -8848,7 +8850,7 @@
   "fullByBasis": [
     [
       "workshop-attribution",
-      6484
+      6476
     ],
     [
       "kiln-attribution",
@@ -8865,16 +8867,20 @@
     [
       "museum-culture",
       394
+    ],
+    [
+      "museum-description",
+      22
     ]
   ],
   "fullByPrecision": [
     [
       "L1",
-      7814
+      7825
     ],
     [
       "L2",
-      1649
+      1652
     ],
     [
       "L4",
@@ -8896,7 +8902,7 @@
     ],
     [
       "decorative",
-      9287
+      9284
     ],
     [
       "painting",

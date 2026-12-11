@@ -15,9 +15,17 @@ import { PLACE_BY_ID } from '../shared/gazetteer';
 
 import { SHARDS, shardOf } from '../shared/shards';
 
+/** Time-only rounds should show a real work, not packaging or fittings (silk wrappers, stands, covers …). */
+const ACCESSORY = /(錦袱|綾套|袱$|囊$|錦匣|木匣|木座|座架|底座|插屏座|墊|套盒|wrapper|stand for|cover for|box for|case for)/i;
+function timeOnlySuitable(o: GameObject): boolean {
+  if (o.category === 'decorative' || o.category === 'stone') return false;
+  const title = `${o.title['zh-Hant'] ?? ''} ${o.title.en ?? ''}`;
+  return !ACCESSORY.test(title);
+}
+
 const MUSEUMS: MuseumId[] = ['npm', 'cma', 'met', 'fsg', 'aic'];
 const BASIS_CODE: Record<GameObject['geo']['basis'], string> = {
-  'museum-origin': 'o', 'museum-culture': 'c', 'kiln-attribution': 'k', 'workshop-attribution': 'w', 'artist-activity': 'a', none: 'n',
+  'museum-origin': 'o', 'museum-culture': 'c', 'kiln-attribution': 'k', 'workshop-attribution': 'w', 'artist-activity': 'a', 'museum-description': 'd', none: 'n',
 };
 
 /** Catches the same object appearing twice (e.g. via two aggregators). Only used when real measurements exist:
@@ -75,6 +83,7 @@ function main() {
       id: o.id, m: o.museum, c: o.category, p: o.periodIds[0], e: o.date.earliest, l: o.date.latest,
       g: o.geo.precision, r: o.geo.placeId ? PLACE_BY_ID[o.geo.placeId]?.macro ?? null : null, s,
       b: BASIS_CODE[o.geo.basis],
+      ...(o.playable === 'chronology-only' && timeOnlySuitable(o) ? { t: 1 as const } : {}),
     });
     void top;
   }

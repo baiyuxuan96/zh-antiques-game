@@ -81,48 +81,72 @@ function stratumOrder(entries: IndexEntry[], seed: number): IndexEntry[] {
 }
 
 /** The plan of strata used on day n: one slot per non-empty stratum, extra slots to the largest strata. */
-function planForDay(n: number, sizes: Map<string, number>): string[] {
+/**
+ * The strata used on day n for `count` picks. When there are at least as many picks as strata (the main
+ * pool: 8 picks, 9 eras) every non-empty stratum gets one slot and the extras rotate among the largest;
+ * with fewer picks (time-only rounds) the slots rotate round-robin through all strata day by day.
+ */
+function planForDay(n: number, sizes: Map<string, number>, count: number): string[] {
   const groups = ERA_GROUPS.map((g) => g.id).filter((g) => (sizes.get(g) ?? 0) > 0);
-  if (!groups.length) return [];
-  const base = groups.slice(0, DAILY_SIZE);
+  if (!groups.length || count <= 0) return [];
+  if (count < groups.length) return Array.from({ length: count }, (_, i) => groups[(n * count + i) % groups.length]);
+  const base = groups.slice(0, count);
   const extra: string[] = [];
   const bySize = [...groups].sort((a, b) => (sizes.get(b)! - sizes.get(a)!) || a.localeCompare(b));
-  // rotate which large strata receive the extra slots
-  for (let i = 0; base.length + extra.length < DAILY_SIZE; i++) extra.push(bySize[(n + i) % Math.min(bySize.length, 5)]);
+  for (let i = 0; base.length + extra.length < count; i++) extra.push(bySize[(n + i) % Math.min(bySize.length, 5)]);
   return [...base, ...extra];
 }
 
-export interface DailySelector { select(date: string, size?: number): string[] }
-
-/** Builds a selector over the fully playable pool (geo precision 1–4). */
-export function makeDailySelector(index: IndexEntry[]): DailySelector {
-  const pool = index.filter((e) => e.g <= 4 && !DAILY_EXCLUDED_MUSEUMS.includes(e.m)).sort((a, b) => a.id.localeCompare(b.id));
+/** Deterministic, non-repeating picks from one pool, stratified by era and interleaved by category. */
+function makeStratified(pool: IndexEntry[], count: number, salt: string) {
   const strata = new Map<string, IndexEntry[]>();
-  for (const e of pool) { const g = groupOf(e); if (!strata.has(g)) strata.set(g, []); strata.get(g)!.push(e); }
+  for (const e of [...pool].sort((a, b) => a.id.localeCompare(b.id))) { const g = groupOf(e); if (!strata.has(g)) strata.set(g, []); strata.get(g)!.push(e); }
   const sizes = new Map([...strata].map(([k, v]) => [k, v.length]));
   const orderCache = new Map<string, IndexEntry[]>();
   const order = (g: string, cycle: number) => {
     const key = `${g}:${cycle}`;
-    if (!orderCache.has(key)) orderCache.set(key, stratumOrder(strata.get(g)!, hashString(`${g}|${cycle}|jiangu`)));
+    if (!orderCache.has(key)) orderCache.set(key, stratumOrder(strata.get(g)!, hashString(`${g}|${cycle}|${salt}`)));
     return orderCache.get(key)!;
   };
+  return (date: string): string[] => {
+    const n = Math.max(0, dayNumber(date));
+    const used = new Map<string, number>();
+    for (let d = 0; d < n; d++) for (const g of planForDay(d, sizes, count)) used.set(g, (used.get(g) ?? 0) + 1);
+    const picks: string[] = [];
+    for (const g of planForDay(n, sizes, count)) {
+      const k = used.get(g) ?? 0;
+      used.set(g, k + 1);
+      const total = sizes.get(g)!;
+      picks.push(order(g, Math.floor(k / total))[k % total].id);
+    }
+    return [...new Set(picks)];
+  };
+}
 
+/** Time-only rounds per daily challenge, and where they sit (0-based positions: objects 4 and 8). */
+export const TIME_ONLY_PER_DAY = 2;
+export const TIME_ONLY_POSITIONS = [3, 7];
+
+export interface DailySelector { select(date: string, size?: number): string[] }
+
+/**
+ * The daily challenge: 8 objects with a place of manufacture (place + time) and 2 time-only objects
+ * (no defensible place; the date counts double). Index entries flagged `t` are eligible for time-only
+ * rounds (excludes accessories such as silk wrappers and stands).
+ */
+export function makeDailySelector(index: IndexEntry[]): DailySelector {
+  const allowed = (e: IndexEntry) => !DAILY_EXCLUDED_MUSEUMS.includes(e.m);
+  const full = index.filter((e) => e.g <= 4 && allowed(e));
+  const timeOnly = index.filter((e) => e.g === 5 && e.t === 1 && allowed(e));
+  const timeCount = timeOnly.length ? TIME_ONLY_PER_DAY : 0;
+  const pickFull = makeStratified(full, DAILY_SIZE - timeCount, 'jiangu');
+  const pickTime = makeStratified(timeOnly, timeCount, 'jiangu-time');
   return {
     select(date: string, size = DAILY_SIZE) {
-      const n = Math.max(0, dayNumber(date));
-      // how many times each stratum was used before day n
-      const used = new Map<string, number>();
-      for (let d = 0; d < n; d++) for (const g of planForDay(d, sizes)) used.set(g, (used.get(g) ?? 0) + 1);
-      const picks: string[] = [];
-      for (const g of planForDay(n, sizes)) {
-        const k = used.get(g) ?? 0;
-        used.set(g, k + 1);
-        const total = sizes.get(g)!;
-        picks.push(order(g, Math.floor(k / total))[k % total].id);
-      }
-      const unique = [...new Set(picks)];
-      const ordered = shuffle(unique, rng(hashString(`order|${date}`)));
-      return ordered.slice(0, size);
+      const main = shuffle(pickFull(date), rng(hashString(`order|${date}`)));
+      const extra = timeCount ? pickTime(date) : [];
+      extra.forEach((id, i) => main.splice(Math.min(TIME_ONLY_POSITIONS[i] ?? main.length, main.length), 0, id));
+      return main.slice(0, size);
     },
   };
 }

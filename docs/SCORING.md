@@ -2,7 +2,9 @@
 
 Implementation: [`shared/scoring.ts`](../shared/scoring.ts). Tests: [`tests/core.test.ts`](../tests/core.test.ts).
 
-Each object is worth up to **10,000** points: **5,000** for place and **5,000** for time. A daily challenge of ten objects is worth 100,000; the five-object short challenge 50,000. Time-only practice rounds (objects with no defensible place of manufacture) are worth 5,000 each.
+Each object is worth up to **10,000** points: **5,000** for place and **5,000** for time. A daily challenge of ten objects is worth 100,000.
+
+**Time-only rounds.** Objects 4 and 8 of each daily challenge are dated objects with no defensible place of manufacture (most of the collections). There is no map guess; the time score counts **double** (`roundPoints` in `shared/scoring.ts`), so they are worth 10,000 like the others.
 
 ## Place
 

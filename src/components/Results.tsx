@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import type { GameObject } from '../../shared/types';
 import { PERIOD_BY_ID, formatRange } from '../../shared/periods';
 import { PLACE_BY_ID } from '../../shared/gazetteer';
-import { MAX_PART, band } from '../../shared/scoring';
+import { MAX_PART, band, roundPoints } from '../../shared/scoring';
 import type { AreaGeometry } from '../../shared/geometry';
 import { useI18n } from '../i18n';
 import { loadPlaces } from '../game/data';
@@ -25,7 +25,7 @@ import { LangSwitch } from './LangSwitch';
 interface Props { session: Session; objects: GameObject[]; heading: string; onAgain?: () => void }
 
 const PANEL_W = 400;
-const roundBand = (r: RoundRecord | undefined) => (r ? band(((r.geoPoints ?? 0) + r.chronoPoints) / (r.geoPoints === null ? 1 : 2)) : 0);
+const roundBand = (r: RoundRecord | undefined) => (r ? band(roundPoints(r.geoPoints, r.chronoPoints) / 2) : 0);
 
 export function Results({ session: s, objects, heading }: Props) {
   const { t, num, lang, pick } = useI18n();
@@ -122,7 +122,7 @@ function Overview({ session: s, objects, heading, onSelect }: { session: Session
   const geoRounds = s.rounds.filter((r) => r.geoPoints !== null);
   const geoAcc = geoRounds.length ? geoRounds.reduce((a, r) => a + r.geoPoints!, 0) / (geoRounds.length * MAX_PART) : null;
   const chronoAcc = s.rounds.reduce((a, r) => a + r.chronoPoints, 0) / (n * MAX_PART);
-  const scored = s.rounds.map((r, i) => ({ i, pts: (r.geoPoints ?? 0) + r.chronoPoints }));
+  const scored = s.rounds.map((r, i) => ({ i, pts: roundPoints(r.geoPoints, r.chronoPoints) }));
   const sorted = [...scored].sort((a, b) => b.pts - a.pts);
   const brand = lang === 'en' ? 'Jiangu 鑒古' : `${t('app.name')} Jiangu`;
   const url = `${location.origin}${location.pathname}`;
@@ -185,7 +185,7 @@ function ObjectResult({ object: o, round, guesses, hasArea }: { object: GameObje
   const period = PERIOD_BY_ID[o.periodIds[0]];
   const place = placeLabel(o, loc);
   const desc = pick(o.description);
-  const mine = round ? (round.geoPoints ?? 0) + round.chronoPoints : 0;
+  const mine = round ? roundPoints(round.geoPoints, round.chronoPoints) : 0;
   const zhTitle = o.title[lang === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant'] ?? o.title['zh-Hant'];
 
   return (

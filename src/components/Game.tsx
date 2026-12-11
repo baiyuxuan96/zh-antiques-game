@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import type { GameObject } from '../../shared/types';
 import { PERIOD_BY_ID, formatRange } from '../../shared/periods';
 import { nearestProvince } from '../../shared/gazetteer';
-import { scoreChrono, scoreGeo, scoreGeoArea, geoTolerance, MAX_PART, band } from '../../shared/scoring';
+import { scoreChrono, scoreGeo, scoreGeoArea, geoTolerance, MAX_PART, band, roundPoints } from '../../shared/scoring';
 import type { AreaGeometry } from '../../shared/geometry';
 import { useI18n } from '../i18n';
 import { loadPlaces, preloadImage } from '../game/data';
@@ -82,7 +82,7 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
     if (isLast) onFinish();
   };
 
-  const total = session.rounds.reduce((a, r) => a + (r.geoPoints ?? 0) + r.chronoPoints, 0);
+  const total = session.rounds.reduce((a, r) => a + roundPoints(r.geoPoints, r.chronoPoints), 0);
   const guessed = revealing ? PERIOD_BY_ID[round!.periodId] : periodId ? PERIOD_BY_ID[periodId] : null;
   const isLast = idx >= session.ids.length - 1;
 
@@ -99,7 +99,7 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
         <ol className="play-progress" aria-hidden>
           {session.ids.map((id, i) => {
             const r = session.rounds[i];
-            const pts = r ? ((r.geoPoints ?? 0) + r.chronoPoints) / ((r.geoPoints === null ? 1 : 2) * MAX_PART) : null;
+            const pts = r ? roundPoints(r.geoPoints, r.chronoPoints) / (2 * MAX_PART) : null;
             return <li key={id} className={`${i === idx ? 'is-current' : ''} ${pts !== null ? `is-done band-${band(pts * MAX_PART)}` : ''}`} />;
           })}
         </ol>
@@ -169,7 +169,7 @@ export function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameOb
   const seal = (k: keyof typeof SEAL_TEXT) => <b className="stamp-seal" aria-hidden>{SEAL_TEXT[k][lang === 'zh-Hans' ? 1 : 0]}</b>;
   // With real boundaries, distanceKm is the distance to the border (0 = inside); otherwise to the centre.
   const tol = hasArea ? 0 : o.geo.lat !== null ? Math.round(geoTolerance({ lat: o.geo.lat, lon: o.geo.lon!, radiusKm: o.geo.radiusKm, precision: o.geo.precision })) : 0;
-  const total = (round.geoPoints ?? 0) + round.chronoPoints;
+  const total = roundPoints(round.geoPoints, round.chronoPoints);
   return (
     <div className="stamps">
       {!timeOnly && round.geoPoints !== null && (
@@ -182,14 +182,14 @@ export function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameOb
       )}
       <div className="stamp stamp-time">
         {seal('time')}
-        <strong>{num(round.chronoPoints)}</strong>
+        <strong>{num(round.chronoPoints)}{timeOnly && <small className="stamp-x2"> ×2</small>}</strong>
         <span>{round.gapYears > 0 ? t('reveal.yearsOff', { years: num(round.gapYears) }) : t('reveal.overlap')}</span>
         <em>{t('reveal.time')}</em>
       </div>
       <div className="stamp stamp-total">
         {seal('total')}
         <strong>{num(total)}</strong>
-        <span>/ {num(timeOnly ? MAX_PART : 2 * MAX_PART)}</span>
+        <span>/ {num(2 * MAX_PART)}</span>
         <em>{t('reveal.total')}</em>
       </div>
     </div>

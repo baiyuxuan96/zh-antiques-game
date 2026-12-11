@@ -14,8 +14,9 @@ export function useIndex(full = false): Loadable<IndexFile> {
 
 /** Ids of the daily challenge for a date: frozen list if published, otherwise computed. */
 export async function dailyIds(date: string): Promise<string[]> {
-  const [index, dailies] = await Promise.all([loadIndex(), loadDailies()]);
-  const ids = dailies[date] ?? makeDailySelector(index.objects).select(date);
+  const dailies = await loadDailies();
+  // Fallback for dates not frozen in dailies.json: compute from both indexes (time-only rounds need the second).
+  const ids = dailies[date] ?? makeDailySelector((await loadFullIndex()).objects).select(date);
   return ids;
 }
 

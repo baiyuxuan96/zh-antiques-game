@@ -31,6 +31,7 @@ export type GeoBasis =
   | 'kiln-attribution'   // museum names a kiln / ware type ("Jingdezhen ware", "汝窯")
   | 'workshop-attribution' // e.g. Qing imperial workshops, imperial reign-marked porcelain
   | 'artist-activity'    // artist's documented main place of activity (painting/calligraphy)
+  | 'museum-description' // the museum's description states where this object was made
   | 'none';
 
 export interface GeoAttribution {
@@ -100,5 +101,6 @@ export interface IndexEntry {
   g: GeoPrecision;
   r: string | null; // macro-region id
   s: number;       // shard number
-  b?: string;      // basis of place attribution: o origin · c culture · k kiln · w workshop · a artist · n none
+  b?: string;      // basis of place attribution: o origin · c culture · k kiln · w workshop · a artist · d description · n none
+  t?: 1;           // chronology-only object suitable for a time-only daily round (not an accessory)
 }

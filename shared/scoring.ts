@@ -65,6 +65,14 @@ export function scoreChrono(guess: { start: number; end: number }, answer: { ear
   return { points: Math.round(MAX_PART * closeness * factor), gapYears, coverage };
 }
 
+/**
+ * Points for one object (max 10,000). A time-only round (no place guess: geoPoints === null) counts its
+ * time score double, so every object of the daily challenge is worth the same.
+ */
+export function roundPoints(geoPoints: number | null, chronoPoints: number): number {
+  return geoPoints === null ? 2 * chronoPoints : geoPoints + chronoPoints;
+}
+
 /** Colour band for share grids and result displays. */
 export function band(points: number): 0 | 1 | 2 | 3 | 4 {
   if (points >= 4500) return 4;

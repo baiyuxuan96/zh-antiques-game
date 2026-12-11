@@ -617,3 +617,7 @@ body.is-playing .site-main { max-width: none; padding: 0; }
 .res-players { padding-top: 0.1rem; }
 .play-panel.is-revealed { gap: 1.15rem; }
 .play-panel.is-revealed .info { margin-top: 0.1rem; }
+.stamp-x2 { font-size: 0.7em; font-weight: 600; margin-left: 0.1em; }
+/* Time-only round: the note sits prominently over the (inactive) map. */
+.play-map-note { top: 50%; left: calc((100% - 428px) / 2); transform: translate(-50%, -50%); max-width: 28rem; padding: 1rem 1.25rem; text-align: center; font: 1.05rem/1.5 var(--font-serif); border-top: 3px solid var(--vermilion); box-shadow: var(--shadow); }
+.stamp strong { white-space: nowrap; }

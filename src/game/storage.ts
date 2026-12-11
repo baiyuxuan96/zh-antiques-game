@@ -1,3 +1,4 @@
+import { roundPoints } from '../../shared/scoring';
 // Progress storage. The game talks only to the ProgressStore interface; today it is backed by localStorage.
 // A future account system can implement the same interface (e.g. syncing to a server) without touching the game.
 
@@ -55,9 +56,9 @@ export const store: ProgressStore = localStore;
 export const sessionKey = (mode: SessionMode, date?: string) => (mode === 'practice' ? 'session:practice' : `session:${mode}:${date}`);
 
 export function sessionTotal(s: Session): number {
-  return s.rounds.reduce((a, r) => a + (r.geoPoints ?? 0) + r.chronoPoints, 0);
+  return s.rounds.reduce((a, r) => a + roundPoints(r.geoPoints, r.chronoPoints), 0);
 }
 
 export function sessionMax(s: Session): number {
-  return s.ids.length * (s.timeOnly ? 5000 : 10000);
+  return s.ids.length * 10000;
 }

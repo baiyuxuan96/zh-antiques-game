@@ -10,6 +10,7 @@ import type { SourceRecord } from './source';
 import { parseEnglishDate } from './dates';
 import { stripHtml } from './http';
 import { NON_CHINESE_ZH, parseChineseEra } from './dates-zh';
+import { placeFromDescription, type DescriptionPlace } from './describe';
 
 const toHans = OpenCC.Converter({ from: 'tw', to: 'cn' });
 
@@ -123,7 +124,7 @@ function fromPlace(p: Place, basis: GeoAttribution['basis'], confidence: Confide
 
 const NONE = (reason: string): GeoAttribution => ({ placeId: null, areaIds: [], lat: null, lon: null, radiusKm: 0, precision: 5, confidence: 'low', basis: 'none', evidence: reason, evidenceField: '' });
 
-function resolveGeo(rec: SourceRecord, periodIds: string[], cat: Category | undefined, date: { earliest: number; latest: number }): GeoAttribution {
+function resolveGeo(rec: SourceRecord, periodIds: string[], cat: Category | undefined, date: { earliest: number; latest: number }, described: DescriptionPlace | null): GeoAttribution {
   // 1. Explicit place of origin.
   const origin = rec.originText?.trim();
   if (origin && !/^(china|people's republic of china|prc)$/i.test(origin)) {
@@ -162,6 +163,9 @@ function resolveGeo(rec: SourceRecord, periodIds: string[], cat: Category | unde
       return fromPlace(kilns[0].place, 'kiln-attribution', kilns[0].place.precision >= 3 ? 'low' : 'high', wareText, fieldName);
     }
   }
+  // 3b. A place of manufacture stated in the museum's own description of this object.
+  if (described?.kind === 'place') return fromPlace(described.place, 'museum-description', described.confidence, described.evidence, 'description');
+
   // 4. Imperial workshops: reign-marked Ming/Qing porcelain → Jingdezhen imperial kilns;
   //    porcelain painted with enamels (falangcai) → Beijing palace workshops.
   const reign = periodIds.map((id) => PERIOD_BY_ID[id]).find((p) => p?.kind === 'reign');
@@ -200,6 +204,12 @@ export function normalize(rec: SourceRecord): NormalizeResult {
   if (NON_CHINESE_ZH.test(`${rec.periodTextZh ?? ''} ${rec.titleZhHant ?? ''}`)) return { reject: 'not-chinese', detail: `${rec.periodTextZh} ${rec.titleZhHant}` };
   if (rec.periodTextZh !== undefined && /^(待訂|時代待訂|待定|不詳)?\s*$/.test(rec.periodTextZh.trim())) return { reject: 'no-date', detail: rec.periodTextZh };
 
+  // A description stating the object was made abroad (英國製品, 印度或尼泊爾所製) → not Chinese.
+  const described = placeFromDescription(rec.descriptionZhHant, rec.descriptionEn);
+  // …unless the object's own title or medium names a Chinese kiln or place (then the sentence is context).
+  const ownPlace = matchPlaces(`${rec.titleEn ?? ''} ${rec.titleZhHant ?? ''} ${rec.medium ?? ''}`, ['kiln', 'city']).length > 0;
+  if (described?.kind === 'foreign' && !ownPlace) return { reject: 'not-chinese', detail: described.evidence };
+
   const catRes = resolveCategory(rec);
   if (catRes.excluded) return { reject: 'excluded-category', detail: rec.classification };
 
@@ -228,7 +238,7 @@ export function normalize(rec: SourceRecord): NormalizeResult {
   const prehistoric = date.latest < -1500;
   if (width > (prehistoric ? MAX_WIDTH_PREHISTORIC : date.latest < 0 ? MAX_WIDTH_EARLY : MAX_WIDTH_HISTORIC)) return { reject: 'date-too-vague', detail: `${date.earliest}..${date.latest}` };
 
-  const geo = resolveGeo(rec, per.ids, catRes.cat, date);
+  const geo = resolveGeo(rec, per.ids, catRes.cat, date, described);
 
   const titleHans = rec.titleZhHans ?? (rec.titleZhHant ? toHans(rec.titleZhHant) : undefined);
   const object: GameObject = {

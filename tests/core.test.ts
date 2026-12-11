@@ -182,3 +182,54 @@ describe('area geometry and scoring', () => {
     expect(pointInGeometry(39.13, 117.20, places['city-beijing'])).toBe(false);
   });
 });
+
+import { roundPoints } from '../shared/scoring';
+import { TIME_ONLY_POSITIONS } from '../shared/daily';
+import { placeFromDescription } from '../scripts/ingest/describe';
+
+describe('time-only rounds', () => {
+  const full: IndexEntry[] = Array.from({ length: 300 }, (_, i) => ({ id: `f${i}`, m: 'cma', c: 'ceramics', p: ['shang', 'han', 'tang', 'northern-song', 'yuan', 'ming', 'qing', 'liangzhu'][i % 8], e: 0, l: 0, g: 1, r: 'east', s: 0 }));
+  const timeOnly: IndexEntry[] = Array.from({ length: 300 }, (_, i) => ({ id: `t${i}`, m: 'npm', c: 'jade', p: ['han', 'tang', 'qing', 'ming'][i % 4], e: 0, l: 0, g: 5, r: null, s: 0, t: 1 }));
+  const sel = makeDailySelector([...full, ...timeOnly]);
+  it('puts two time-only objects at positions 4 and 8', () => {
+    const ids = sel.select('2026-12-20');
+    expect(ids).toHaveLength(10);
+    TIME_ONLY_POSITIONS.forEach((p) => expect(ids[p].startsWith('t')).toBe(true));
+    expect(ids.filter((id) => id.startsWith('t'))).toHaveLength(2);
+  });
+  it('never repeats time-only objects across days', () => {
+    const seen = new Set<string>();
+    for (let d = 0; d < 40; d++) for (const id of sel.select(dateOfDay(d)).filter((x) => x.startsWith('t'))) { expect(seen.has(id)).toBe(false); seen.add(id); }
+  });
+  it('ignores accessories (no t flag) and excluded museums', () => {
+    const s2 = makeDailySelector([...full, ...timeOnly.map((e) => ({ ...e, t: undefined })), { ...timeOnly[0], id: 'aic-x', m: 'aic' as const }]);
+    expect(s2.select('2026-12-20').some((id) => !id.startsWith('f'))).toBe(false);
+  });
+  it('counts the time score double so every object is worth 10,000', () => {
+    expect(roundPoints(null, 5000)).toBe(10000);
+    expect(roundPoints(4000, 3000)).toBe(7000);
+  });
+});
+
+describe('places from museum descriptions', () => {
+  it('accepts a statement about this object', () => {
+    const r = placeFromDescription('此器應係十八世紀後期在廣州生產的文物。', undefined);
+    expect(r?.kind === 'place' && r.place.id).toBe('city-guangzhou');
+  });
+  it('reads Ming/Qing 官窯 as Jingdezhen, not the Song Guan kilns', () => {
+    const r = placeFromDescription('乾隆官窯致力於新、奇、巧作品的燒造，此品為此一潮流之下的產物。', undefined);
+    expect(r?.kind === 'place' && r.place.id).toBe('city-jingdezhen');
+  });
+  it('ignores material sources, comparisons and context about techniques', () => {
+    expect(placeFromDescription('此印所用雞血石，即浙江昌化所產印石。', undefined)).toBeNull();
+    expect(placeFromDescription('全器光素。英國Bristol有類似製品。', undefined)).toBeNull();
+    expect(placeFromDescription('本件撇口長頸。然而，這類裝飾工藝最晚在十二世紀已經出現在伊朗的卡桑(Kashan)窯口。', undefined)?.kind).not.toBe('foreign');
+  });
+  it('flags objects the museum says were made abroad', () => {
+    expect(placeFromDescription('從質材、造形等看來，此像應是印度或尼泊爾所製。', undefined)?.kind).toBe('foreign');
+  });
+  it('reads English statements', () => {
+    const r = placeFromDescription(undefined, 'This horseshoe-back armchair was made in Jiangsu province.');
+    expect(r?.kind === 'place' && r.place.id).toBe('jiangsu');
+  });
+});
