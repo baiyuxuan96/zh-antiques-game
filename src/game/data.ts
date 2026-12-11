@@ -13,8 +13,8 @@ let fullIndexPromise: Promise<IndexFile> | null = null;
 let dailiesPromise: Promise<Record<string, string[]>> | null = null;
 const shardCache = new Map<number, Promise<GameObject[]>>();
 
-async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`);
+async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, init);
   if (!res.ok) throw new Error(`${res.status} ${path}`);
   return res.json();
 }
@@ -41,7 +41,8 @@ export function loadPlaces(): Promise<Record<string, AreaGeometry>> {
 }
 
 export function loadDailies(): Promise<Record<string, string[]>> {
-  dailiesPromise ??= getJson<Record<string, string[]>>('data/dailies.json').catch(() => ({}));
+  // Always revalidate (cheap: 304 when unchanged), so a withdrawn object's replacement reaches players at once.
+  dailiesPromise ??= getJson<Record<string, string[]>>('data/dailies.json', { cache: 'no-cache' }).catch(() => ({}));
   return dailiesPromise;
 }
 

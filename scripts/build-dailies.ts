@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './ingest/http';
-import { chinaDate, dateOfDay, dayNumber, makeDailySelector } from '../shared/daily';
+import { chinaDate, dateOfDay, dayNumber, makeDailySelector, TIME_ONLY_POSITIONS } from '../shared/daily';
 
 const indexFile = join(ROOT, 'public', 'data', 'index.json');
 const outFile = join(ROOT, 'public', 'data', 'dailies.json');
@@ -23,8 +23,24 @@ for (let n = 0; n <= last; n++) {
   const prior = existing[date];
   if (prior && prior.every((id) => ids.has(id))) continue;
   if (prior && date <= chinaDate()) {
-    // A challenge people have already played must never change: fail loudly instead.
-    throw new Error(`${date}: published challenge references objects no longer in the dataset: ${prior.filter((id) => !ids.has(id)).join(', ')}`);
+    // A published challenge keeps every object that still exists, in place. An object that was withdrawn
+    // (e.g. its image turned out to be a placeholder) is replaced in its own slot by one of the same kind,
+    // so a game in progress can swap it without disturbing rounds already played.
+    const used = new Set(prior);
+    const fixed = prior.map((id, i) => {
+      if (ids.has(id)) return id;
+      const timeOnly = TIME_ONLY_POSITIONS.includes(i);
+      for (let k = 1; k < 500; k++) {
+        const alt = selector.select(dateOfDay(dayNumber(date) + 100000 * k));
+        const pick = timeOnly ? alt[i] : alt.find((x, j) => !TIME_ONLY_POSITIONS.includes(j) && !used.has(x));
+        if (pick && !used.has(pick)) { used.add(pick); return pick; }
+      }
+      throw new Error(`${date}: no replacement found for ${id}`);
+    });
+    console.warn(`${date}: published challenge — replaced withdrawn ${prior.filter((id) => !ids.has(id)).join(', ')} → ${fixed.filter((id) => !prior.includes(id)).join(', ')}`);
+    existing[date] = fixed;
+    added++;
+    continue;
   }
   if (prior) console.warn(`${date}: upcoming challenge references objects no longer in the dataset — recomputing`);
   existing[date] = selector.select(date);

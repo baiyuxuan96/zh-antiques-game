@@ -45,7 +45,9 @@ export function adaptNpm(o: any): SourceRecord {
   const title: string = `${o.name ?? ''}`.trim();
   const en = title.match(/[A-Za-z].*$/)?.[0];
   const zh = en ? title.slice(0, title.indexOf(en)).trim() : title;
-  const img = o.imageUrl_m || o.imageUrl_s;
+  // Records without a photograph point at ImageId=0, which the archive serves as a "no image available" picture.
+  const real = (u: unknown) => (typeof u === 'string' && u && !/[?&]ImageId=0(&|$)/i.test(u) ? u : undefined);
+  const img = real(o.imageUrl_m) || real(o.imageUrl_s);
   // The identifier (故畫000054N…) is mostly CJK and unsafe as a URL/file key; the record URL carries a
   // unique numeric id + department (…/Collection/Detail/77037?dep=U → "77037-U").
   const m = `${o.url ?? ''}`.match(/Detail\/(\d+)\?dep=(\w+)/i);
@@ -56,7 +58,7 @@ export function adaptNpm(o: any): SourceRecord {
     recordUrl: o.url,
     titleZhHant: zh || undefined,
     titleEn: en,
-    image: img ? { display: img, zoom: img, thumb: o.imageUrl_s || img } : null,
+    image: img ? { display: img, zoom: img, thumb: real(o.imageUrl_s) || img } : null,
     license: img ? 'CC BY 4.0' : null,
     attribution: `${zh || title}。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw / National Palace Museum, Taipei, CC BY 4.0`,
     periodTextZh: o.era,

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { DAILY_EPOCH, chinaDate } from '../../shared/daily';
 import { useI18n } from '../i18n';
 import { dailyIds, useObjects, today } from '../game/hooks';
+import { loadDailies } from '../game/data';
 import { sessionKey, store, type RoundRecord, type Session } from '../game/storage';
 import { Game } from '../components/Game';
 import { Results } from '../components/Results';
@@ -47,7 +48,20 @@ export function PlayDaily() {
     if (date < DAILY_EPOCH || date > chinaDate() || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError(t('error.noDaily')); return; }
     const key = sessionKey(mode, date);
     const saved = store.get<Session>(key);
-    if (saved) { setSession(saved); return; }
+    if (saved) {
+      loadDailies().then((dailies) => {
+        const ids = dailies[date]; // the published list only — never a locally computed fallback
+        // A published challenge only ever changes when an object is withdrawn (e.g. its image turned out to be
+        // a placeholder) and replaced in the same slot. Bring the saved game up to date so it never points at
+        // an object that can no longer be loaded; rounds already played keep their scores.
+        if (ids?.length === saved.ids.length && ids.some((id, i) => id !== saved.ids[i])) {
+          const s: Session = { ...saved, ids, rounds: saved.rounds.map((r, i) => ({ ...r, id: ids[i] })) };
+          store.set(key, s);
+          setSession(s);
+        } else setSession(saved);
+      }, () => setSession(saved));
+      return;
+    }
     dailyIds(date).then((ids) => {
       const s: Session = { key, mode, date, ids, rounds: [], createdAt: Date.now() };
       store.set(key, s);

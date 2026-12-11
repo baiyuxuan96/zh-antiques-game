@@ -197,6 +197,8 @@ const MAX_WIDTH_PREHISTORIC = 2600;
 export function normalize(rec: SourceRecord): NormalizeResult {
   rec = { ...rec, titleEn: stripHtml(rec.titleEn), titleZhHant: stripHtml(rec.titleZhHant), descriptionEn: stripHtml(rec.descriptionEn), descriptionZhHant: stripHtml(rec.descriptionZhHant) };
   if (!rec.image?.display) return { reject: 'no-image' };
+  // NPM records without a photograph point at ImageId=0: a "no image available" picture, not the object.
+  if (/[?&]ImageId=0(&|$)/i.test(rec.image.display)) return { reject: 'no-image' };
   if (!rec.license) return { reject: 'not-open-licence' };
   if (!rec.titleEn && !rec.titleZhHant) return { reject: 'no-title' };
 

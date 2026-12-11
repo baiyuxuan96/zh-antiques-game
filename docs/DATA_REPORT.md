@@ -1,14 +1,14 @@
 # Data report
 
-Generated 2026-12-11T13:28:48.682Z by `npm run build:dataset`.
+Generated 2026-12-11T16:16:30.496Z by `npm run build:dataset`.
 
-**56878** objects passed the quality gate: **12462** fully playable (place + time), **44416** chronology-only (no defensible place of manufacture). 9347 duplicates dropped.
+**56294** objects passed the quality gate: **12443** fully playable (place + time), **43851** chronology-only (no defensible place of manufacture). 9345 duplicates dropped.
 
 ## By museum
 
 | Museum | Source records | Full | Chronology-only | Rejected |
 |---|---:|---:|---:|---:|
-| npm | 93725 | 8768 | 34023 | 42787 |
+| npm | 93725 | 8749 | 33458 | 43373 |
 | cma | 2818 | 620 | 1851 | 49 |
 | met | 9806 | 2340 | 5659 | 986 |
 | fsg | 1632 | 300 | 1242 | 72 |
@@ -16,7 +16,7 @@ Generated 2026-12-11T13:28:48.682Z by `npm run build:dataset`.
 
 ## Rejection reasons
 
-- **npm**: no-date 40386, not-chinese 1366, date-too-vague 1032, no-title 3
+- **npm**: no-date 35382, not-chinese 1360, no-image 5597, date-too-vague 1031, no-title 3
 - **cma**: excluded-category 25, no-date 1, date-too-vague 23
 - **met**: no-image 694, date-too-vague 167, excluded-category 120, no-title 1, no-date 1, no-period 3
 - **fsg**: date-too-vague 66, no-period 1, no-image 5
@@ -24,12 +24,12 @@ Generated 2026-12-11T13:28:48.682Z by `npm run build:dataset`.
 
 ## Fully playable objects by period band
 
-- qing: 5539
-- ming: 4464
-- song: 1285
+- qing: 5535
+- ming: 4459
+- song: 1277
 - neolithic: 585
 - yuan: 237
-- republic: 100
+- republic: 98
 - tang: 58
 - han: 38
 - eastern-zhou: 37
@@ -44,10 +44,10 @@ Generated 2026-12-11T13:28:48.682Z by `npm run build:dataset`.
 
 ## Fully playable objects by category
 
-- ceramics: 10454
-- painting: 1058
+- ceramics: 10445
+- painting: 1051
 - jade: 518
-- calligraphy: 191
+- calligraphy: 188
 - decorative: 82
 - sculpture: 75
 - bronze: 28
@@ -63,16 +63,16 @@ Generated 2026-12-11T13:28:48.682Z by `npm run build:dataset`.
 
 ## Basis of geographical attribution (fully playable)
 
-- workshop-attribution: 6497
-- kiln-attribution: 3541
-- artist-activity: 1180
+- workshop-attribution: 6496
+- kiln-attribution: 3533
+- artist-activity: 1170
 - museum-origin: 772
 - museum-culture: 450
 - museum-description: 22
 
 ## Geographical precision (fully playable)
 
-- L1: 9821
-- L2: 1937
+- L1: 9820
+- L2: 1919
 - L4: 450
 - L3: 254
