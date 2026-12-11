@@ -629,31 +629,15 @@ body.is-playing .site-main { max-width: none; padding: 0; }
 .stamp-total.is-mild { color: var(--paper); border-color: #a89d8a; outline-color: rgba(244, 238, 226, 0.7); background: #a89d8a; }
 .stamp-total.is-mild span { color: rgba(244, 238, 226, 0.88); }
 
-/* ── Accomplishment seal: impressed over the bottom-right of the scorecard, multiplied into the paper ── */
-.stamps { position: relative; }
-.seal-mark {
-  position: absolute; right: 6px; bottom: -84px; width: 76px; height: 76px; z-index: 2;
-  pointer-events: none; mix-blend-mode: multiply; opacity: 0.88;
-}
-.seal-mark.seal-round { width: 72px; height: 72px; bottom: -82px; }
+/* ── Accomplishment seals: impressed under the object image, multiplied into the paper like real seal ink ── */
+.seals { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.6rem; }
+.seal-mark { width: 50px; height: 50px; mix-blend-mode: multiply; opacity: 0.92; flex: none; }
+.seal-mark.seal-time { width: 52px; height: 52px; }
 .seal-mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
-/* The press: the seal is held above the paper (larger, soft, casting a shadow), comes down,
-   gives slightly under pressure and settles, leaving the impression. */
-.seal-mark.is-pressing { animation: seal-press 950ms cubic-bezier(0.22, 0.7, 0.28, 1) 550ms both; }
-@keyframes seal-press {
-  0%   { opacity: 0;    transform: translate(-4px, -30px) scale(1.6);  filter: blur(3px) drop-shadow(0 22px 16px rgba(31, 27, 22, 0.28)); }
-  50%  { opacity: 0.95; transform: translate(0, 0) scale(0.93);         filter: blur(0) drop-shadow(0 2px 2px rgba(31, 27, 22, 0.18)); }
-  68%  { transform: scale(1.025); }
-  100% { opacity: 0.88; transform: scale(1);                            filter: none; }
-}
-/* A faint ink bloom where the seal meets the paper. */
-.seal-mark.is-pressing::after {
-  content: ''; position: absolute; inset: 8%; border-radius: 50%;
-  background: radial-gradient(circle, rgba(179, 56, 42, 0.22), transparent 70%);
-  animation: seal-bloom 900ms ease-out 1000ms both; mix-blend-mode: multiply;
-}
-@keyframes seal-bloom { 0% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
-@media (prefers-reduced-motion: reduce) { .seal-mark.is-pressing, .seal-mark.is-pressing::after { animation: none; } }
+.res-thumb-col { display: flex; flex-direction: column; align-items: flex-start; }
+.res-thumb-col .seals { flex-direction: column; gap: 0.55rem; margin: 0.9rem 0 0 0.35rem; }
+.res-thumb-col .seal-mark { width: 62px; height: 62px; }
+.res-thumb-col .seal-mark.seal-time { width: 64px; height: 64px; margin-left: 0.6rem; }
 
 /* ════════════════════════════ Phone layout ════════════════════════════
    One screen, no page scrolling. The play/results stage is flattened (display: contents) so its children
@@ -719,7 +703,7 @@ body.is-playing .site-main { max-width: none; padding: 0; }
   .stamps { gap: 0.4rem; }
   .stamp { min-height: 84px; padding: 0.4rem 1.5rem 0.4rem 0.45rem; }
   .stamp strong { font-size: 1.2rem; }
-  .seal-mark { width: 64px; height: 64px; bottom: -72px; }
-  .seal-mark.seal-round { width: 60px; height: 60px; bottom: -70px; }
+  .res-thumb-col .seal-mark { width: 52px; height: 52px; }
+  .res-thumb-col .seal-mark.seal-time { width: 54px; height: 54px; margin-left: 0.3rem; }
   .leaflet-control-zoom { display: none; } /* pinch to zoom on phones */
 }

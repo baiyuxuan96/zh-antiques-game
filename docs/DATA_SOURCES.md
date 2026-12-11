@@ -77,3 +77,9 @@ Each object stores **how** its place was determined (`geo.basis`), the museum te
 ## Place boundaries
 
 Accepted answer areas use real administrative boundaries from [geoBoundaries](https://www.geoboundaries.org): China ADM1 provinces (public domain) and ADM2 county-level units (Open Data Commons PDDL, source: National Administration of Surveying, Mapping and Geoinformation of China). `scripts/build-places.ts` resolves every gazetteer place to a union of these polygons (rules in `shared/areas.ts`), simplifies them to a 1.5 km tolerance and writes `public/data/places.json` (~250 KB). It prints `data/reports/places.txt`, listing the county each city or kiln resolved to, and fails the tests if any place's marker falls outside its own area. County names in the data are sometimes dated or misspelled, so places are resolved by their coordinates rather than by name. The data has no prefecture level, so a "city" area is built from the county containing the place plus the neighbouring counties of the same province within 65 km (GADM, which has prefectures, forbids redistribution).
+
+## Seal-script glyphs
+
+The accomplishment seals (審其所出, 斷代) use small seal script (小篆) glyphs from Wikimedia Commons
+(`File:<character>-seal.svg`), which are in the public domain. The original files are kept in `assets/seal-glyphs/`;
+`src/components/sealGlyphs.ts` holds the outlines taken from them.

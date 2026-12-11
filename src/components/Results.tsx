@@ -3,6 +3,7 @@
 // tools; selecting an object shows its accepted area, your pin, other players' guesses and the
 // "Today's players" statistics.
 
+import { EarnedSeals } from './Seal';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -193,9 +194,12 @@ function ObjectResult({ object: o, round, guesses, hasArea, sealDate }: { object
   return (
     <div className="res-object">
       <div className="res-card-row">
-        <button type="button" className="res-thumb" onClick={() => setZoom(true)} aria-label={t('play.inspect')}>
-          <img src={o.image.display} alt="" referrerPolicy="no-referrer" />
-        </button>
+        <div className="res-thumb-col">
+          <button type="button" className="res-thumb" onClick={() => setZoom(true)} aria-label={t('play.inspect')}>
+            <img src={o.image.display} alt="" referrerPolicy="no-referrer" />
+          </button>
+          {round && <EarnedSeals round={round} sealKey={`${sealDate}:${o.id}`} />}
+        </div>
         <div className="res-card">
           <h2>{objectTitle(o, pick)}</h2>
           {lang === 'en' && zhTitle && o.title.en && <p className="res-card-zh" lang="zh">{zhTitle}</p>}
@@ -226,7 +230,7 @@ function ObjectResult({ object: o, round, guesses, hasArea, sealDate }: { object
         </section>
       )}
 
-      {round && <Stamps object={o} round={round} timeOnly={round.geoPoints === null} hasArea={hasArea} sealKey={`${sealDate}:${o.id}`} />}
+      {round && <Stamps object={o} round={round} timeOnly={round.geoPoints === null} hasArea={hasArea} />}
 
       {!more && desc && <p className="res-desc" lang={desc.lang === 'en' ? 'en' : 'zh'}>{desc.text}</p>}
       {more && <ObjectInfo object={o} />}
