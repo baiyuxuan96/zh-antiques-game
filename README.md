@@ -3,10 +3,9 @@
 Players see real objects from open-access museum collections and guess **where in China** each was made (a pin on a map) and **when** (a dynasty, period, reign or archaeological culture). Up to 10,000 points per object; ten objects a day, the same for everyone. Fully available in English, 简体中文 and 繁體中文.
 
 * **Daily challenge** (10 objects) and **short challenge** (5 of the 10), rolling over at midnight China Standard Time
-* **Practice** — unlimited rounds filtered by era, region, category and museum; a time-only mode includes objects whose place of manufacture is unknown
-* **Explore** — browse the collection dynasty by dynasty
-* **Archive** — replay and review every past daily challenge
+* Full-screen play view: a large map with the object panel floating over it, and a full-width timeline with dynasty bands, a BCE/CE year axis and a zoomed strip for sub-periods and reign periods
 * Results page with accuracy breakdown, best/worst object, a Wordle-style share grid and a downloadable PNG card
+* Practice, Explore and Archive modes were removed for now to focus on the core game (they are in git history)
 
 No accounts, no server, no paid services: the site is static files plus images loaded directly from the museums' own servers.
 
@@ -55,7 +54,7 @@ scripts/
 src/               React + TypeScript (Vite)
   i18n/            centralised messages: en.ts defines keys; zh-Hans.ts, zh-Hant.ts must match (type-checked + tested)
   components/      ObjectViewer (pan/zoom), MapPicker (Leaflet + Natural Earth), Timeline, Game, Results, ObjectInfo
-  pages/           Home, Play, Practice, Explore (+ object page), Archive, About
+  pages/           Home, Play, ObjectPage (linked from results), About
   game/            data loading, progress storage (ProgressStore interface), share text/card
 ```
 

@@ -54,12 +54,6 @@ export function Home() {
           <li><span className="howto-n">四</span>{t('home.howto.learn')}</li>
         </ol>
       </section>
-
-      <section className="more">
-        <Link to="/practice" className="more-item"><strong>{t('nav.practice')}</strong><span>{t('home.more.practice')}</span></Link>
-        <Link to="/explore" className="more-item"><strong>{t('nav.explore')}</strong><span>{t('home.more.explore')}</span></Link>
-        <Link to="/archive" className="more-item"><strong>{t('nav.archive')}</strong><span>{t('home.more.archive')}</span></Link>
-      </section>
     </div>
   );
 }

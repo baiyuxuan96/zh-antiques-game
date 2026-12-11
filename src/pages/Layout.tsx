@@ -16,9 +16,6 @@ export function Layout() {
         </NavLink>
         <nav className="site-nav">
           <NavLink to="/" end>{t('nav.today')}</NavLink>
-          <NavLink to="/practice">{t('nav.practice')}</NavLink>
-          <NavLink to="/explore">{t('nav.explore')}</NavLink>
-          <NavLink to="/archive">{t('nav.archive')}</NavLink>
           <NavLink to="/about">{t('nav.about')}</NavLink>
         </nav>
         <div className="lang-switch" role="group" aria-label={t('nav.language')}>

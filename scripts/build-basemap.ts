@@ -12,7 +12,7 @@ import { ROOT } from './ingest/http';
 
 const NE = join(ROOT, 'data', 'raw', 'naturalearth');
 const OUT = join(ROOT, 'public', 'data', 'basemap');
-const BBOX = '68,12,142,56';
+const BBOX = '45,-2,160,62';
 const mapshaper = join(ROOT, 'node_modules', 'mapshaper', 'bin', 'mapshaper');
 mkdirSync(OUT, { recursive: true });
 

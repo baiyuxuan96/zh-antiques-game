@@ -1,15 +1,21 @@
+// The play screen: a full-screen map with the dynasty timeline across the top and the object panel
+// floating over the map on the right. After a guess, only the panel changes (scores + object details);
+// the map shows the answer in place.
+
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { GameObject } from '../../shared/types';
-import { PERIOD_BY_ID } from '../../shared/periods';
+import { PERIOD_BY_ID, formatRange } from '../../shared/periods';
 import { nearestProvince } from '../../shared/gazetteer';
-import { scoreChrono, scoreGeo, geoTolerance, MAX_PART } from '../../shared/scoring';
+import { scoreChrono, scoreGeo, geoTolerance, MAX_PART, band } from '../../shared/scoring';
 import { useI18n } from '../i18n';
 import { preloadImage } from '../game/data';
 import type { RoundRecord, Session } from '../game/storage';
 import { ObjectViewer } from './ObjectViewer';
 import { MapPicker, type LatLon } from './MapPicker';
 import { Timeline } from './Timeline';
-import { ObjectInfo, colon } from './ObjectInfo';
+import { ObjectInfo } from './ObjectInfo';
+import { LangSwitch } from './LangSwitch';
 
 interface Props {
   session: Session;
@@ -18,27 +24,32 @@ interface Props {
   onFinish: () => void;
 }
 
-type Tab = 'object' | 'where' | 'when';
+/** Width of the floating object panel; the map keeps its framing clear of it. */
+const PANEL_W = 400;
 
 export function Game({ session, objects, onRound, onFinish }: Props) {
-  const { t, loc, num } = useI18n();
+  const { t, loc, num, lang } = useI18n();
   const [revealIdx, setRevealIdx] = useState<number | null>(null);
   const idx = revealIdx ?? session.rounds.length;
   const obj = objects[idx];
   const timeOnly = !!session.timeOnly || obj?.geo.precision === 5;
   const [pin, setPin] = useState<LatLon | null>(null);
   const [periodId, setPeriodId] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>('object');
   const revealing = revealIdx !== null;
   const round = revealing ? session.rounds[revealIdx] : null;
+
+  // Full-screen mode: hide the site header/footer while playing.
+  useEffect(() => {
+    document.body.classList.add('is-playing');
+    return () => document.body.classList.remove('is-playing');
+  }, []);
 
   // New object: clear guesses and preload the next image.
   useEffect(() => {
     if (revealing) return;
-    setPin(null); setPeriodId(null); setTab('object');
+    setPin(null); setPeriodId(null);
     const next = objects[idx + 1];
     if (next) preloadImage(next.image.display);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [idx, revealing, objects]);
 
   const reveal = useMemo(() => (revealing && obj && obj.geo.lat !== null && !timeOnly
@@ -48,7 +59,6 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
   if (!obj) return null;
 
   const canSubmit = !!periodId && (timeOnly || !!pin);
-
   const submit = () => {
     if (!canSubmit || !periodId) return;
     const p = PERIOD_BY_ID[periodId];
@@ -58,108 +68,112 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
       : null;
     onRound({ id: obj.id, pin: timeOnly ? null : pin, periodId, geoPoints: geo?.points ?? null, chronoPoints: chrono.points, distanceKm: geo ? Math.round(geo.distanceKm) : null, gapYears: chrono.gapYears });
     setRevealIdx(idx);
-    setTab('where');
   };
-
   const next = () => {
-    const last = revealIdx! >= session.ids.length - 1;
+    const isLast = revealIdx! >= session.ids.length - 1;
     setRevealIdx(null);
-    if (last) onFinish();
+    if (isLast) onFinish();
   };
 
-  const runningTotal = session.rounds.reduce((a, r) => a + (r.geoPoints ?? 0) + r.chronoPoints, 0);
+  const total = session.rounds.reduce((a, r) => a + (r.geoPoints ?? 0) + r.chronoPoints, 0);
+  const guessed = revealing ? PERIOD_BY_ID[round!.periodId] : periodId ? PERIOD_BY_ID[periodId] : null;
+  const isLast = idx >= session.ids.length - 1;
 
   return (
-    <div className="game">
-      <div className="game-progress">
-        <span>{t('play.objectOf', { n: idx + 1, total: session.ids.length })}</span>
-        <ol className="dots" aria-hidden>
+    <div className="play">
+      <header className="play-top">
+        <Link to="/" className="play-brand" aria-label={t('results.home')}>
+          <span className="seal seal-sm" aria-hidden>{lang === 'zh-Hans' ? '鉴古' : '鑒古'}</span>
+          <span className="play-brand-text">
+            <span className="play-brand-name">{lang === 'en' ? 'Jiangu' : t('app.name')}</span>
+            <span className="play-round">{t('play.objectOf', { n: idx + 1, total: session.ids.length })}</span>
+          </span>
+        </Link>
+        <ol className="play-progress" aria-hidden>
           {session.ids.map((id, i) => {
             const r = session.rounds[i];
-            const pts = r ? (r.geoPoints ?? 0) + r.chronoPoints : null;
-            return <li key={id} className={`dot ${i === idx ? 'is-current' : ''} ${pts !== null ? `is-done band-${Math.min(4, Math.floor((pts / ((r!.geoPoints === null ? 1 : 2) * MAX_PART)) * 5))}` : ''}`} />;
+            const pts = r ? ((r.geoPoints ?? 0) + r.chronoPoints) / ((r.geoPoints === null ? 1 : 2) * MAX_PART) : null;
+            return <li key={id} className={`${i === idx ? 'is-current' : ''} ${pts !== null ? `is-done band-${band(pts * MAX_PART)}` : ''}`} />;
           })}
         </ol>
-        <span className="game-total">{num(runningTotal)} {t('common.pts')}</span>
-      </div>
+        <LangSwitch />
+        <div className="play-score"><span>{t('results.total')}</span><strong>{num(total)}</strong></div>
+      </header>
 
-      <div className="game-tabs" role="tablist">
-        {(['object', ...(timeOnly ? [] : ['where']), 'when'] as Tab[]).map((k) => (
-          <button key={k} role="tab" type="button" aria-selected={tab === k} className={tab === k ? 'is-active' : ''} onClick={() => setTab(k)}>
-            {t(`play.tab.${k}`)}
-            {k === 'where' && (pin || revealing) && <span className="tab-tick">●</span>}
-            {k === 'when' && (periodId || revealing) && <span className="tab-tick">●</span>}
-          </button>
-        ))}
-      </div>
+      <section className="play-timeline">
+        <div className="play-tl-label">{t('play.when')}</div>
+        <Timeline value={revealing ? round!.periodId : periodId} onChange={revealing ? undefined : setPeriodId}
+          answer={revealing ? { earliest: obj.date.earliest, latest: obj.date.latest, periodIds: obj.periodIds } : null} />
+        <dl className="play-tl-summary">
+          {revealing && (
+            <>
+              <dt className="is-truth">{t('reveal.dates')}</dt>
+              <dd className="is-truth">
+                {obj.periodIds.map((id) => PERIOD_BY_ID[id] && loc(PERIOD_BY_ID[id].name)).filter(Boolean).join(' / ')}
+                <small>{formatRange(obj.date.earliest, obj.date.latest, lang)}</small>
+              </dd>
+            </>
+          )}
+          <dt>{t('reveal.yourGuess')}</dt>
+          <dd>
+            {guessed ? <>{loc(guessed.name)}<small>{formatRange(guessed.start, guessed.end, lang, guessed.approx)}</small></> : <span className="muted">{t('play.choosePeriod')}</span>}
+          </dd>
+        </dl>
+      </section>
 
-      <div className={`game-grid ${timeOnly ? 'is-time-only' : ''}`} data-tab={tab}>
-        <section className="pane pane-object">
+      <div className="play-stage">
+        <MapPicker pin={pin} onPin={revealing || timeOnly ? undefined : setPin} reveal={reveal} padRight={PANEL_W + 24} visibleKey={idx} />
+        {timeOnly && <div className="play-map-note">{t('play.timeOnly')}</div>}
+
+        <aside className={`play-panel ${revealing ? 'is-revealed' : ''}`}>
           <ObjectViewer object={obj} />
-        </section>
+          {revealing && round && <Stamps object={obj} round={round} timeOnly={timeOnly} />}
+          {revealing && <ObjectInfo object={obj} />}
+        </aside>
 
-        {!timeOnly ? (
-          <section className="pane pane-where">
-            <div className="pane-head">
-              <h2>{t('play.where')}</h2>
-              <p className="muted small">{revealing ? '' : pin ? t('play.pinNear', { place: loc(nearestProvince(pin.lat, pin.lon).name) }) : t('play.tapMap')}</p>
-            </div>
-            <MapPicker pin={pin} onPin={revealing ? undefined : setPin} reveal={reveal} visibleKey={`${tab}-${idx}-${revealing}`} />
-          </section>
-        ) : (
-          <section className="pane pane-where-note"><p className="note">{t('play.timeOnly')}</p></section>
-        )}
-
-        <section className="pane pane-when">
-          <div className="pane-head"><h2>{t('play.when')}</h2></div>
-          <Timeline value={revealing ? round!.periodId : periodId} onChange={revealing ? undefined : (id) => { setPeriodId(id); }}
-            answer={revealing ? { earliest: obj.date.earliest, latest: obj.date.latest, periodIds: obj.periodIds } : null} />
-        </section>
-      </div>
-
-      {!revealing ? (
-        <div className="game-actions">
-          <span className="muted small">{canSubmit ? '' : timeOnly ? t('play.needPeriod') : t('play.needBoth')}</span>
-          <button type="button" className="btn btn-primary" disabled={!canSubmit} onClick={submit}>{t('play.submit')}</button>
+        <div className="play-action">
+          {!revealing ? (
+            <>
+              {!canSubmit && (
+                <span className="play-hint">
+                  {timeOnly ? t('play.needPeriod') : !pin ? t('play.tapMap') : t('play.needPeriod')}
+                </span>
+              )}
+              {pin && !revealing && <span className="play-hint">{t('play.pinNear', { place: loc(nearestProvince(pin.lat, pin.lon).name) })}</span>}
+              <button type="button" className="btn btn-primary btn-lg" disabled={!canSubmit} onClick={submit}>{t('play.submit')}</button>
+            </>
+          ) : (
+            <button type="button" className="btn btn-primary btn-lg" onClick={next} autoFocus>{isLast ? t('play.results') : t('play.next')} →</button>
+          )}
         </div>
-      ) : (
-        <RevealSummary object={obj} round={round!} timeOnly={timeOnly} onNext={next} isLast={revealIdx! >= session.ids.length - 1} />
-      )}
-
-      {revealing && <ObjectInfo object={obj} />}
+      </div>
     </div>
   );
 }
 
-function RevealSummary({ object: o, round, timeOnly, onNext, isLast }: { object: GameObject; round: RoundRecord; timeOnly: boolean; onNext: () => void; isLast: boolean }) {
-  const { t, num, loc, lang } = useI18n();
+/** Place / time / round score, shown under the image after a guess. */
+function Stamps({ object: o, round, timeOnly }: { object: GameObject; round: RoundRecord; timeOnly: boolean }) {
+  const { t, num } = useI18n();
   const tol = o.geo.lat !== null ? Math.round(geoTolerance({ lat: o.geo.lat, lon: o.geo.lon!, radiusKm: o.geo.radiusKm, precision: o.geo.precision })) : 0;
-  const guessed = PERIOD_BY_ID[round.periodId];
   const total = (round.geoPoints ?? 0) + round.chronoPoints;
   return (
-    <div className="reveal">
-      <div className="reveal-scores">
-        {!timeOnly && round.geoPoints !== null && (
-          <div className="score-card score-place">
-            <div className="score-label">{t('reveal.place')}</div>
-            <div className="score-value">{num(round.geoPoints)}</div>
-            <div className="score-bar"><span style={{ width: `${(round.geoPoints / MAX_PART) * 100}%` }} /></div>
-            <p className="small">{round.distanceKm !== null && round.distanceKm <= tol ? t('reveal.inside') : t('reveal.distance', { km: num(round.distanceKm ?? 0) })}</p>
-            <p className="muted small">{t('reveal.tolerance', { km: num(tol), precision: t(`precision.${o.geo.precision}` as any) })}</p>
-          </div>
-        )}
-        <div className="score-card score-time">
-          <div className="score-label">{t('reveal.time')}</div>
-          <div className="score-value">{num(round.chronoPoints)}</div>
-          <div className="score-bar"><span style={{ width: `${(round.chronoPoints / MAX_PART) * 100}%` }} /></div>
-          <p className="small">{t('reveal.yourGuess')}{colon(lang)}{guessed ? loc(guessed.name) : '—'}</p>
-          <p className="muted small">{round.gapYears > 0 ? t('reveal.yearsOff', { years: num(round.gapYears) }) : t('reveal.overlap')}</p>
+    <div className="stamps">
+      {!timeOnly && round.geoPoints !== null && (
+        <div className="stamp stamp-place">
+          <strong>{num(round.geoPoints)}</strong>
+          <span>{round.distanceKm !== null && round.distanceKm <= tol ? t('reveal.inside') : `${num(round.distanceKm ?? 0)} ${t('common.km')}`}</span>
+          <em>{t('reveal.place')}</em>
         </div>
-        <div className="score-card score-total">
-          <div className="score-label">{t('reveal.total')}</div>
-          <div className="score-value">{num(total)}</div>
-          <button type="button" className="btn btn-primary" onClick={onNext} autoFocus>{isLast ? t('play.results') : t('play.next')} →</button>
-        </div>
+      )}
+      <div className="stamp stamp-time">
+        <strong>{num(round.chronoPoints)}</strong>
+        <span>{round.gapYears > 0 ? t('reveal.yearsOff', { years: num(round.gapYears) }) : t('reveal.overlap')}</span>
+        <em>{t('reveal.time')}</em>
+      </div>
+      <div className="stamp stamp-total">
+        <strong>{num(total)}</strong>
+        <span>/ {num(timeOnly ? MAX_PART : 2 * MAX_PART)}</span>
+        <em>{t('reveal.total')}</em>
       </div>
     </div>
   );

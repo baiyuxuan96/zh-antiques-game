@@ -57,6 +57,10 @@ function ZoomOverlay({ src: requested, fallback, onClose }: { src: string; fallb
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ d: number; s: number } | null>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  /** Where a single-finger/mouse press started, and whether it was on the image — a short press
+   *  outside the image (not a drag) closes the viewer. */
+  const press = useRef<{ x: number; y: number; onImage: boolean } | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -70,6 +74,7 @@ function ZoomOverlay({ src: requested, fallback, onClose }: { src: string; fallb
 
   const onWheel = (e: RWheelEvent) => { zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15); };
   const onDown = (e: RPointerEvent) => {
+    press.current = pointers.current.size === 0 ? { x: e.clientX, y: e.clientY, onImage: e.target === imgRef.current } : null;
     (e.target as Element).setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
@@ -91,6 +96,11 @@ function ZoomOverlay({ src: requested, fallback, onClose }: { src: string; fallb
     }
   };
   const onUp = (e: RPointerEvent) => {
+    const p = press.current;
+    if (p && pointers.current.size === 1 && !p.onImage && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) {
+      onClose();
+      return;
+    }
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinch.current = null;
     if (pointers.current.size === 0) drag.current = null;
@@ -100,7 +110,7 @@ function ZoomOverlay({ src: requested, fallback, onClose }: { src: string; fallb
     <div className="zoom" role="dialog" aria-modal="true" aria-label={t('play.inspect')}>
       <div className="zoom-stage" onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
         onDoubleClick={() => zoomBy(scale > 2.5 ? 1 / MAX_SCALE : 2)}>
-        <img src={hiRes ? src : fallback} alt="" referrerPolicy="no-referrer" draggable={false}
+        <img ref={imgRef} src={hiRes ? src : fallback} alt="" referrerPolicy="no-referrer" draggable={false}
           style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }} />
         {/* load the high-resolution file in the background, then swap */}
         {!hiRes && src !== fallback && <img src={src} alt="" referrerPolicy="no-referrer" style={{ display: 'none' }} onLoad={() => setHiRes(true)} />}

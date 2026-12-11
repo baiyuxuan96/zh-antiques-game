@@ -287,13 +287,19 @@ export function ancestry(id: string): Period[] {
 // ── Date formatting: dynasty first, numbers second, in each language's conventions ──
 
 export function formatYear(y: number, lang: string): string {
-  if (lang === 'en') return y < 0 ? `${-y} BC` : `${y}`;
+  if (lang === 'en') return y < 0 ? `${-y} BCE` : `${y}`;
+  return y < 0 ? `前${-y}` : `${y}`;
+}
+
+/** Short axis label: "3000 BCE", "1 CE", "1500" (en) · "前3000", "1500" (zh). */
+export function axisYear(y: number, lang: string): string {
+  if (lang === 'en') return y < 0 ? `${-y} BCE` : y <= 1000 ? `${y} CE` : `${y}`;
   return y < 0 ? `前${-y}` : `${y}`;
 }
 
 export function formatRange(start: number, end: number, lang: string, approx = false): string {
   if (lang === 'en') {
-    const s = start < 0 && end < 0 ? `${-start}–${-end} BC` : start < 0 ? `${-start} BC–AD ${end}` : start === end ? `${start}` : `${start}–${end}`;
+    const s = start < 0 && end < 0 ? `${-start}–${-end} BCE` : start < 0 ? `${-start} BCE–${end} CE` : start === end ? `${start} CE` : `${start}–${end} CE`;
     return approx ? `c. ${s}` : s;
   }
   const s = start === end ? `公元${formatYear(start, lang)}年` : start < 0 && end > 0

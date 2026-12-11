@@ -23,6 +23,8 @@ interface Props {
   /** Bumped by the parent when the map becomes visible (mobile tabs), so Leaflet can re-measure. */
   visibleKey?: string | number;
   compact?: boolean;
+  /** Pixels on the right covered by an overlay panel; framing keeps the map's subject clear of it. */
+  padRight?: number;
 }
 
 /** Default view: the historical heartland from the Hexi corridor to the coast, Manchuria to Hainan. */
@@ -32,7 +34,7 @@ const css = (name: string) => getComputedStyle(document.documentElement).getProp
 
 const pinIcon = (cls: string, glyph = '') => L.divIcon({ className: `map-pin ${cls}`, html: `<span>${glyph}</span>`, iconSize: [28, 28], iconAnchor: [14, 28] });
 
-export function MapPicker({ pin, onPin, reveal, visibleKey, compact }: Props) {
+export function MapPicker({ pin, onPin, reveal, visibleKey, compact, padRight = 0 }: Props) {
   const { lang, loc } = useI18n();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -40,6 +42,14 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact }: Props) {
   const labelLayer = useRef<L.LayerGroup | null>(null);
   const onPinRef = useRef(onPin);
   onPinRef.current = onPin;
+  const padRef = useRef(padRight);
+  padRef.current = padRight;
+  /** Fit options that keep content clear of the side panel and the bottom action button. */
+  const fit = (extra: L.FitBoundsOptions = {}): L.FitBoundsOptions => {
+    const w = el.current?.clientWidth ?? 0;
+    const right = w > 700 ? padRef.current : 0;
+    return { paddingTopLeft: [20, 20], paddingBottomRight: [right, w > 700 ? 70 : 20], animate: false, ...extra };
+  };
 
   // Create the map once.
   useEffect(() => {
@@ -49,7 +59,7 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact }: Props) {
       maxBounds: L.latLngBounds([5, 60], [60, 150]), maxBoundsViscosity: 0.8, worldCopyJump: false,
     }).setView([33.5, 108], 4);
     // Fitting needs a real size; on phones the map is created inside a hidden tab.
-    if (el.current.clientWidth > 0) m.fitBounds(CHINA_BOUNDS, { animate: false });
+    if (el.current.clientWidth > 0) m.fitBounds(CHINA_BOUNDS, fit());
     m.attributionControl.setPrefix(false).addAttribution('Natural Earth');
     map.current = m;
     pinLayer.current = L.layerGroup().addTo(m);
@@ -95,7 +105,7 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact }: Props) {
         L.marker([reveal.pin.lat, reveal.pin.lon], { icon: pinIcon('pin-guess'), interactive: false }).addTo(layer);
         b.extend([reveal.pin.lat, reveal.pin.lon]);
       }
-      m.flyToBounds(b.pad(0.15), { maxZoom: 6.5, duration: 0.6 });
+      m.flyToBounds(b.pad(0.1), { ...fit(), maxZoom: 6.5, duration: 0.6 } as L.FitBoundsOptions);
     } else if (pin) {
       const mk = L.marker([pin.lat, pin.lon], { icon: pinIcon('pin-guess'), draggable: true, autoPan: true }).addTo(layer);
       mk.on('dragend', () => { const ll = mk.getLatLng(); onPinRef.current?.({ lat: ll.lat, lon: ll.lng }); });
@@ -104,7 +114,7 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact }: Props) {
 
   // Reset to the default view for each new object.
   useEffect(() => {
-    if (!reveal && !pin && el.current && el.current.clientWidth > 0) map.current?.fitBounds(CHINA_BOUNDS, { animate: false });
+    if (!reveal && !pin && el.current && el.current.clientWidth > 0) map.current?.fitBounds(CHINA_BOUNDS, fit());
   }, [reveal, pin, compact]);
 
   // When the map becomes visible (mobile tab) or its container resizes, re-measure; if nothing is placed
@@ -115,7 +125,7 @@ export function MapPicker({ pin, onPin, reveal, visibleKey, compact }: Props) {
       const m = map.current;
       if (!m || !el.current || el.current.clientWidth === 0) return;
       m.invalidateSize({ pan: false });
-      if (untouched) m.fitBounds(CHINA_BOUNDS, { animate: false });
+      if (untouched) m.fitBounds(CHINA_BOUNDS, fit());
     }, 50);
     return () => clearTimeout(t);
   }, [visibleKey]);
