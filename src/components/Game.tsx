@@ -159,8 +159,14 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
 }
 
 /** Place / time / round score, shown under the image after a guess. */
+/** Seal inscriptions (印文), read top-to-bottom; Simplified forms in the zh-Hans UI. */
+const SEAL_TEXT = { place: ['地點', '地点'], time: ['年代', '年代'], total: ['總分', '总分'] } as const;
+
+/** Place / time / round score as upright seals: 朱文 (red characters, red frame) for place and time,
+ *  白文 (solid red, paper-coloured characters) for the total. */
 export function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameObject; round: RoundRecord; timeOnly: boolean; hasArea: boolean }) {
-  const { t, num } = useI18n();
+  const { t, num, lang } = useI18n();
+  const seal = (k: keyof typeof SEAL_TEXT) => <b className="stamp-seal" aria-hidden>{SEAL_TEXT[k][lang === 'zh-Hans' ? 1 : 0]}</b>;
   // With real boundaries, distanceKm is the distance to the border (0 = inside); otherwise to the centre.
   const tol = hasArea ? 0 : o.geo.lat !== null ? Math.round(geoTolerance({ lat: o.geo.lat, lon: o.geo.lon!, radiusKm: o.geo.radiusKm, precision: o.geo.precision })) : 0;
   const total = (round.geoPoints ?? 0) + round.chronoPoints;
@@ -168,17 +174,20 @@ export function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameOb
     <div className="stamps">
       {!timeOnly && round.geoPoints !== null && (
         <div className="stamp stamp-place">
+          {seal('place')}
           <strong>{num(round.geoPoints)}</strong>
           <span>{round.distanceKm !== null && round.distanceKm <= tol ? t('reveal.inside') : t('reveal.distance', { km: num(round.distanceKm ?? 0) })}</span>
           <em>{t('reveal.place')}</em>
         </div>
       )}
       <div className="stamp stamp-time">
+        {seal('time')}
         <strong>{num(round.chronoPoints)}</strong>
         <span>{round.gapYears > 0 ? t('reveal.yearsOff', { years: num(round.gapYears) }) : t('reveal.overlap')}</span>
         <em>{t('reveal.time')}</em>
       </div>
       <div className="stamp stamp-total">
+        {seal('total')}
         <strong>{num(total)}</strong>
         <span>/ {num(timeOnly ? MAX_PART : 2 * MAX_PART)}</span>
         <em>{t('reveal.total')}</em>

@@ -464,16 +464,35 @@ body.is-playing .site-main { max-width: none; padding: 0; }
 .play-panel .info-block { padding-top: 0.75rem; margin-top: 0.75rem; }
 .play-panel .info-table { grid-template-columns: 8em 1fr; font-size: 0.88rem; }
 
-.stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+/* Score seals (印章): upright boxes. 朱文 = red characters inside a double red frame (place, time);
+   白文 = solid vermilion with paper-coloured characters (round total). A small vertical seal
+   inscription sits on the right, as on a carved seal. */
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; }
 .stamp {
-  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.4rem 0.3rem;
-  border: 2px solid var(--vermilion); border-radius: 6px; color: var(--vermilion-dark); background: rgba(181, 69, 47, 0.04);
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  min-height: 92px; padding: 0.5rem 1.7rem 0.5rem 0.6rem; color: var(--vermilion-dark);
+  border: 2.5px solid var(--vermilion); border-radius: 2px;
+  outline: 1px solid var(--vermilion); outline-offset: -6px;          /* inner frame line */
+  background: rgba(181, 69, 47, 0.035);
 }
-.stamp:nth-child(1) { transform: rotate(-1.5deg); } .stamp:nth-child(2) { transform: rotate(1deg); } .stamp:nth-child(3) { transform: rotate(-0.5deg); }
-.stamp strong { font: 600 1.35rem/1.1 var(--font-serif); font-variant-numeric: tabular-nums; }
-.stamp span { font-size: 0.68rem; line-height: 1.25; color: var(--ink-2); }
-.stamp em { margin-top: 0.2rem; font-style: normal; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; }
-.stamp-total { border-color: var(--ink); color: var(--ink); }
+.stamp-seal {
+  position: absolute; top: 9px; right: 8px; bottom: 9px; width: 1.05em; padding-left: 4px;
+  writing-mode: vertical-rl; text-orientation: upright; display: flex; align-items: center; justify-content: center;
+  border-left: 1px solid currentColor;
+  font: 700 0.9rem/1 'STKaiti', 'KaiTi', 'Kaiti SC', 'BiauKai', 'Songti SC', 'STSong', 'SimSun', serif; letter-spacing: 0.15em;
+}
+.stamp strong { font: 600 1.45rem/1.05 var(--font-serif); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.stamp span { margin-top: 0.15rem; font-size: 0.66rem; line-height: 1.25; color: var(--ink-2); }
+.stamp em { margin-top: 0.3rem; font-style: normal; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; }
+:lang(zh-CN) .stamp em, :lang(zh-TW) .stamp em { letter-spacing: 0.3em; }
+.stamp-total {
+  color: var(--paper); border-color: var(--vermilion); outline-color: rgba(244, 238, 226, 0.75);
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.08) 0 18%, transparent 19%),
+    radial-gradient(circle at 82% 78%, rgba(0, 0, 0, 0.07) 0 22%, transparent 23%),
+    var(--vermilion);
+}
+.stamp-total span { color: rgba(244, 238, 226, 0.85); }
 
 .play-action {
   position: absolute; left: 0; right: 428px; bottom: 18px; z-index: 500;
