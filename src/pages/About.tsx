@@ -7,6 +7,7 @@ const MUSEUMS: { id: MuseumId; url: string; licence: string }[] = [
   { id: 'cma', url: 'https://openaccess-api.clevelandart.org/', licence: 'CC0' },
   { id: 'met', url: 'https://metmuseum.github.io/', licence: 'CC0' },
   { id: 'fsg', url: 'https://www.si.edu/openaccess', licence: 'CC0' },
+  { id: 'aic', url: 'https://api.artic.edu/docs/', licence: 'CC0 (descriptions CC BY 4.0)' },
 ];
 
 export function About() {

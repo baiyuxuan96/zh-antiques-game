@@ -215,6 +215,7 @@ export const zhHans: Messages = {
   'museum.cma': '克利夫兰艺术博物馆',
   'museum.met': '大都会艺术博物馆',
   'museum.fsg': '史密森尼国立亚洲艺术博物馆',
+  'museum.aic': '芝加哥艺术博物馆',
 
   'common.loading': '加载中…',
   'common.km': '公里',

@@ -28,6 +28,7 @@ npm run ingest:met     # Met Collection API (slow, resumable)   → data/raw/met
 npm run fetch:fsg      # Smithsonian Open Access S3 dump (Freer|Sackler)
 npm run ingest:fsg
 npm run ingest:npm     # National Palace Museum open API (needs a network that reaches odapi.npm.gov.tw)
+npm run ingest:aic     # Art Institute of Chicago API (split into date ranges: 1,000-hit search limit)
 npm run build:dataset  # normalise + quality gate + dedupe → public/data/index.json, objects/NN.json, docs/DATA_REPORT.md
 npm run build:dailies  # freeze daily challenges (past dates never change) → public/data/dailies.json
 npm run build:basemap  # Natural Earth → public/data/basemap/*.json (needs the NE zips in data/raw/naturalearth/)

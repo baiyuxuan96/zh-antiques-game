@@ -8,7 +8,7 @@ export type Localized = { en: string; 'zh-Hans': string; 'zh-Hant': string };
 /** Partially localised text (e.g. a museum description that only exists in English). */
 export type MaybeLocalized = Partial<Localized>;
 
-export type MuseumId = 'npm' | 'cma' | 'met' | 'fsg';
+export type MuseumId = 'npm' | 'cma' | 'met' | 'fsg' | 'aic';
 
 export type Category =
   | 'ceramics' | 'bronze' | 'jade' | 'painting' | 'calligraphy' | 'lacquer'

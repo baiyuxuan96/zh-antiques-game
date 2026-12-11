@@ -215,6 +215,7 @@ export const en = {
   'museum.cma': 'Cleveland Museum of Art',
   'museum.met': 'The Metropolitan Museum of Art',
   'museum.fsg': 'National Museum of Asian Art, Smithsonian',
+  'museum.aic': 'Art Institute of Chicago',
 
   'common.loading': 'Loading…',
   'common.km': 'km',

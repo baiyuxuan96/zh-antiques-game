@@ -1,42 +1,42 @@
 {
-  "generated": "2026-12-11T10:13:04.408Z",
+  "generated": "2026-12-11T12:42:01.510Z",
   "museums": {
     "npm": {
       "source": 93725,
-      "full": 8756,
-      "chronologyOnly": 33903,
-      "rejected": 42924,
+      "full": 8757,
+      "chronologyOnly": 34037,
+      "rejected": 42784,
       "byPrecision": {
         "1": 7152,
         "2": 1178,
         "3": 51,
-        "4": 375,
-        "5": 33903
+        "4": 376,
+        "5": 34037
       },
       "byBasis": {
-        "none": 33903,
+        "none": 34037,
         "workshop-attribution": 6391,
         "kiln-attribution": 1080,
-        "museum-culture": 375,
+        "museum-culture": 376,
         "artist-activity": 910
       }
     },
     "cma": {
       "source": 2818,
-      "full": 615,
-      "chronologyOnly": 1847,
-      "rejected": 59,
+      "full": 617,
+      "chronologyOnly": 1854,
+      "rejected": 49,
       "byPrecision": {
-        "1": 326,
-        "2": 216,
+        "1": 327,
+        "2": 217,
         "3": 71,
         "4": 2,
-        "5": 1847
+        "5": 1854
       },
       "byBasis": {
-        "none": 1847,
+        "none": 1854,
         "artist-activity": 69,
-        "museum-origin": 468,
+        "museum-origin": 470,
         "kiln-attribution": 76,
         "museum-culture": 2
       }
@@ -46,21 +46,42 @@
     },
     "fsg": {
       "source": 1632,
-      "full": 293,
-      "chronologyOnly": 1199,
-      "rejected": 123,
+      "full": 300,
+      "chronologyOnly": 1242,
+      "rejected": 72,
       "byPrecision": {
         "1": 85,
-        "2": 71,
+        "2": 77,
         "3": 125,
-        "4": 12,
-        "5": 1199
+        "4": 13,
+        "5": 1242
       },
       "byBasis": {
         "artist-activity": 24,
-        "museum-origin": 257,
-        "none": 1199,
-        "museum-culture": 12
+        "museum-origin": 263,
+        "none": 1242,
+        "museum-culture": 13
+      }
+    },
+    "aic": {
+      "source": 2144,
+      "full": 434,
+      "chronologyOnly": 1641,
+      "rejected": 6,
+      "byPrecision": {
+        "1": 250,
+        "2": 177,
+        "3": 4,
+        "4": 3,
+        "5": 1641
+      },
+      "byBasis": {
+        "none": 1641,
+        "museum-culture": 3,
+        "museum-origin": 36,
+        "kiln-attribution": 260,
+        "workshop-attribution": 93,
+        "artist-activity": 42
       }
     }
   },
@@ -68,18 +89,22 @@
     "npm": {
       "no-date": 40386,
       "not-chinese": 1363,
-      "date-too-vague": 1172,
+      "date-too-vague": 1032,
       "no-title": 3
     },
     "cma": {
       "excluded-category": 25,
       "no-date": 1,
-      "date-too-vague": 33
+      "date-too-vague": 23
     },
     "fsg": {
-      "date-too-vague": 117,
+      "date-too-vague": 66,
       "no-period": 1,
       "no-image": 5
+    },
+    "aic": {
+      "date-too-vague": 5,
+      "excluded-category": 1
     }
   },
   "samples": {
@@ -120,11 +145,11 @@
       "Taihu Garden Stone :: China, Jiangsu province, Wuxi  "
     ],
     "cma:date-too-vague": [
-      "Ceremonial Dagger-Axe with Animal Masks (Ge) :: -1610..-1040",
       "Tripod (Ding) :: -2000..-1000",
-      "Ceremonial Tube (Cong) :: -1610..-1036",
       "Axe :: -1766..-1045",
-      "Scepter (Gui) with Miscellaneous Poems by Tao Qian (365–427 CE) :: 1122..1795"
+      "Scepter (Gui) with Miscellaneous Poems by Tao Qian (365–427 CE) :: 1122..1795",
+      "Bronze Dish :: -1122..1915",
+      "Axe :: -1766..-1045"
     ],
     "fsg:date-too-vague": [
       "Mask and ring :: -770..220",
@@ -142,6 +167,16 @@
       "Tapestry: peonies :: ",
       "Walking with staves in the autumn hills :: ",
       "A group of traveling workmen :: "
+    ],
+    "aic:date-too-vague": [
+      "Bodhisattva :: -960..1278",
+      "Pair of Plaques with Profile Animal Heads :: -1027..-221",
+      "Model of a Coffin with Figures :: -500..220",
+      "Plaque with Openwork Phoenix :: 900..1400",
+      "Covered Cosmetic Box :: 918..1392"
+    ],
+    "aic:excluded-category": [
+      "Luohan: Pindola Bharadvaja :: Print; rubbing"
     ]
   },
   "duplicates": [
@@ -4094,6 +4129,8 @@
     "npm-52207-U ~ npm-52217-U",
     "npm-52180-U ~ npm-52181-U",
     "npm-52167-U ~ npm-52168-U",
+    "npm-52159-U ~ npm-52160-U",
+    "npm-52122-U ~ npm-52125-U",
     "npm-52089-U ~ npm-52090-U",
     "npm-52041-U ~ npm-52042-U",
     "npm-52030-U ~ npm-52031-U",
@@ -4217,6 +4254,7 @@
     "npm-382-U ~ npm-385-U",
     "npm-381-U ~ npm-385-U",
     "npm-370-U ~ npm-371-U",
+    "npm-363-U ~ npm-364-U",
     "npm-62511-U ~ npm-62514-U",
     "npm-62509-U ~ npm-62510-U",
     "npm-62463-U ~ npm-62464-U",
@@ -7487,6 +7525,7 @@
     "npm-45566-U ~ npm-45572-U",
     "npm-45565-U ~ npm-45572-U",
     "npm-45560-U ~ npm-45561-U",
+    "npm-45250-U ~ npm-45251-U",
     "npm-45123-U ~ npm-45124-U",
     "npm-45096-U ~ npm-45097-U",
     "npm-45045-U ~ npm-45046-U",
@@ -8015,6 +8054,7 @@
     "npm-48077-U ~ npm-48084-U",
     "npm-48010-U ~ npm-48011-U",
     "npm-47995-U ~ npm-47996-U",
+    "npm-47879-U ~ npm-47880-U",
     "npm-47057-U ~ npm-47058-U",
     "npm-14857-U ~ npm-14858-U",
     "npm-7805-U ~ npm-7806-U",
@@ -8583,12 +8623,14 @@
     "cma-142280 ~ cma-142281",
     "cma-155809 ~ cma-155807",
     "cma-162713 ~ cma-162714",
+    "cma-130109 ~ cma-130108",
     "cma-123642 ~ cma-123641",
     "fsg-F1911.623 ~ fsg-F1911.621",
     "fsg-F1916.720a-b ~ fsg-F1916.722a-b",
     "fsg-F1916.723a-b ~ fsg-F1916.722a-b",
     "fsg-F1923.23 ~ fsg-F1923.24",
     "fsg-F1916.719a-b ~ fsg-F1916.722a-b",
+    "fsg-F1911.63 ~ fsg-F1911.62",
     "fsg-F1915.332 ~ fsg-F1915.328",
     "fsg-F1916.724 ~ fsg-F1916.722a-b",
     "fsg-F1911.619 ~ fsg-F1911.620",
@@ -8600,54 +8642,117 @@
     "fsg-F1911.502h ~ fsg-F1911.502b",
     "fsg-F1917.274 ~ fsg-F1911.119",
     "fsg-F1911.68 ~ fsg-F1911.621",
-    "fsg-F1911.502d ~ fsg-F1911.502c"
+    "fsg-F1911.502d ~ fsg-F1911.502c",
+    "aic-37725 ~ aic-35367",
+    "aic-80777 ~ aic-129758",
+    "aic-12417 ~ aic-12418",
+    "aic-223362 ~ aic-42854",
+    "aic-25278 ~ aic-25279",
+    "aic-11316 ~ aic-11318",
+    "aic-204588 ~ aic-8209",
+    "aic-157638 ~ aic-157635",
+    "aic-157318 ~ aic-157316",
+    "aic-157346 ~ aic-157635",
+    "aic-157598 ~ aic-157349",
+    "aic-157602 ~ aic-157347",
+    "aic-157606 ~ aic-157324",
+    "aic-157641 ~ aic-157643",
+    "aic-157647 ~ aic-157347",
+    "aic-157650 ~ aic-157349",
+    "aic-157655 ~ aic-157642",
+    "aic-157605 ~ aic-157628",
+    "aic-157614 ~ aic-157322",
+    "aic-157645 ~ aic-157643",
+    "aic-157654 ~ aic-157621",
+    "aic-157344 ~ aic-157338",
+    "aic-157609 ~ aic-157324",
+    "aic-157610 ~ aic-157635",
+    "aic-157611 ~ aic-157648",
+    "aic-157616 ~ aic-157351",
+    "aic-157619 ~ aic-157628",
+    "aic-220557 ~ aic-42842",
+    "aic-22865 ~ aic-7931",
+    "aic-226250 ~ aic-226206",
+    "aic-24761 ~ aic-24763",
+    "aic-189309 ~ aic-188983",
+    "aic-24764 ~ aic-24763",
+    "aic-24762 ~ aic-24763",
+    "aic-189307 ~ aic-188983",
+    "aic-189312 ~ aic-189314",
+    "aic-189310 ~ aic-188983",
+    "aic-189313 ~ aic-189314",
+    "aic-189315 ~ aic-189314",
+    "aic-147046 ~ aic-147045",
+    "aic-147047 ~ aic-147045",
+    "aic-157262 ~ aic-157261",
+    "aic-3588 ~ aic-3585",
+    "aic-2715 ~ aic-7903",
+    "aic-217683 ~ aic-217675",
+    "aic-217696 ~ aic-217675",
+    "aic-217698 ~ aic-217675",
+    "aic-217679 ~ aic-217675",
+    "aic-217681 ~ aic-217675",
+    "aic-217673 ~ aic-217675",
+    "aic-217674 ~ aic-217672",
+    "aic-217676 ~ aic-217672",
+    "aic-217677 ~ aic-217675",
+    "aic-217678 ~ aic-217672",
+    "aic-217682 ~ aic-217672",
+    "aic-217684 ~ aic-217672",
+    "aic-217686 ~ aic-217672",
+    "aic-217689 ~ aic-217672",
+    "aic-217690 ~ aic-217675",
+    "aic-217691 ~ aic-217672",
+    "aic-217692 ~ aic-217675",
+    "aic-217695 ~ aic-217672",
+    "aic-238473 ~ aic-238472"
   ],
   "totals": {
-    "objects": 46613,
-    "full": 9664,
-    "chronologyOnly": 36949,
-    "duplicates": 8456
+    "objects": 48882,
+    "full": 10108,
+    "chronologyOnly": 38774,
+    "duplicates": 8526
   },
   "fullByBand": [
     [
       "ming",
-      4052
+      4125
     ],
     [
       "qing",
-      3804
+      3939
     ],
     [
       "song",
-      850
+      1038
     ],
     [
       "neolithic",
-      526
+      530
     ],
     [
       "yuan",
-      140
+      161
     ],
     [
       "republic",
-      88
+      89
     ],
     [
       "tang",
-      42
+      48
+    ],
+    [
+      "eastern-zhou",
+      37
     ],
     [
       "han",
       37
     ],
     [
-      "eastern-zhou",
-      32
-    ],
-    [
       "shang",
-      31
+      33
     ],
     [
       "northern-southern",
@@ -8655,19 +8760,19 @@
     ],
     [
       "jin",
-      15
+      17
     ],
     [
       "five-dynasties",
-      10
+      13
+    ],
+    [
+      "erlitou",
+      7
     ],
     [
       "western-zhou",
       5
-    ],
-    [
-      "erlitou",
-      3
     ],
     [
       "sui",
@@ -8677,47 +8782,47 @@
   "fullByCategory": [
     [
       "ceramics",
-      7902
+      8275
     ],
     [
       "painting",
-      898
+      948
     ],
     [
       "jade",
-      491
+      498
     ],
     [
       "calligraphy",
       165
     ],
     [
-      "decorative",
-      72
+      "sculpture",
+      74
     ],
     [
-      "sculpture",
-      65
+      "decorative",
+      73
     ],
     [
       "bronze",
-      26
+      28
     ],
     [
       "metalwork",
       20
     ],
     [
+      "textile",
+      8
+    ],
+    [
       "print",
       8
     ],
     [
-      "textile",
-      7
-    ],
-    [
       "enamel",
-      3
+      4
     ],
     [
       "furniture",
@@ -8743,99 +8848,99 @@
   "fullByBasis": [
     [
       "workshop-attribution",
-      6391
+      6484
     ],
     [
       "kiln-attribution",
-      1156
+      1416
     ],
     [
       "artist-activity",
-      1003
+      1045
     ],
     [
       "museum-origin",
-      725
+      769
     ],
     [
       "museum-culture",
-      389
+      394
     ]
   ],
   "fullByPrecision": [
     [
       "L1",
-      7563
+      7814
     ],
     [
       "L2",
-      1465
+      1649
     ],
     [
       "L4",
-      389
+      394
     ],
     [
       "L3",
-      247
+      251
     ]
   ],
   "allByCategory": [
     [
       "ceramics",
-      12581
+      13425
     ],
     [
       "jade",
-      9294
+      9445
     ],
     [
       "decorative",
-      9181
+      9287
     ],
     [
       "painting",
-      5529
+      5726
     ],
     [
       "bronze",
-      4620
+      4806
     ],
     [
       "enamel",
-      1904
-    ],
-    [
-      "calligraphy",
-      1052
+      1998
     ],
     [
       "textile",
-      721
+      1176
+    ],
+    [
+      "calligraphy",
+      1054
     ],
     [
       "lacquer",
-      544
+      575
     ],
     [
       "carving",
-      504
+      524
     ],
     [
       "sculpture",
-      305
+      419
     ],
     [
       "metalwork",
-      244
-    ],
-    [
-      "furniture",
-      42
+      288
     ],
     [
       "glass",
-      39
+      49
+    ],
+    [
+      "furniture",
+      49
     ],
     [
       "print",
@@ -8843,7 +8948,7 @@
     ],
     [
       "stone",
-      21
+      29
     ]
   ]
 }

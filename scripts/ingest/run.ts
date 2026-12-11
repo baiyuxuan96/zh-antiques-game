@@ -8,6 +8,7 @@ import { adaptCma, fetchCma, isCmaChinese } from './adapters/cma';
 import { adaptMet, fetchMet, isMetChinese } from './adapters/met';
 import { adaptFsg, isFsgChinese, readFsg } from './adapters/fsg';
 import { adaptNpm, fetchNpm } from './adapters/npm';
+import { adaptAic, fetchAic, isAicChinese } from './adapters/aic';
 import type { SourceRecord } from './source';
 
 const museum = process.argv[2];
@@ -21,7 +22,8 @@ async function main() {
     case 'met': records = (await fetchMet(max)).filter(isMetChinese).map(adaptMet); break;
     case 'fsg': records = readFsg().filter(isFsgChinese).map(adaptFsg); break;
     case 'npm': records = (await fetchNpm()).map(adaptNpm); break;
-    default: throw new Error('usage: run.ts <cma|met|fsg|npm>');
+    case 'aic': records = (await fetchAic()).filter(isAicChinese).map(adaptAic); break;
+    default: throw new Error('usage: run.ts <cma|met|fsg|npm|aic>');
   }
   mkdirSync(rawDir(museum), { recursive: true });
   writeFileSync(join(rawDir(museum), 'records.json'), JSON.stringify(records));

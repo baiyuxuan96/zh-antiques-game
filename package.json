@@ -15,6 +15,7 @@
     "ingest:met": "tsx scripts/ingest/run.ts met",
     "ingest:fsg": "tsx scripts/ingest/run.ts fsg",
     "ingest:npm": "tsx scripts/ingest/run.ts npm",
+    "ingest:aic": "tsx scripts/ingest/run.ts aic",
     "build:dataset": "tsx scripts/build-dataset.ts",
     "build:dailies": "tsx scripts/build-dailies.ts",
     "build:basemap": "tsx scripts/build-basemap.ts",

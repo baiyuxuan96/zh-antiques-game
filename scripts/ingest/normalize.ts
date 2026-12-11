@@ -186,6 +186,8 @@ function resolveGeo(rec: SourceRecord, periodIds: string[], cat: Category | unde
 // ───────────────────────────── main ─────────────────────────────
 
 const MAX_WIDTH_HISTORIC = 450;     // years
+/** Bronze Age objects are often dated to a whole dynasty (Shang 1600–1046 BCE = 554 years), still a fair guess. */
+const MAX_WIDTH_EARLY = 600;
 const MAX_WIDTH_PREHISTORIC = 2600;
 
 export function normalize(rec: SourceRecord): NormalizeResult {
@@ -224,7 +226,7 @@ export function normalize(rec: SourceRecord): NormalizeResult {
   if (date.earliest > date.latest) date = { earliest: date.latest, latest: date.earliest };
   const width = date.latest - date.earliest;
   const prehistoric = date.latest < -1500;
-  if (width > (prehistoric ? MAX_WIDTH_PREHISTORIC : MAX_WIDTH_HISTORIC)) return { reject: 'date-too-vague', detail: `${date.earliest}..${date.latest}` };
+  if (width > (prehistoric ? MAX_WIDTH_PREHISTORIC : date.latest < 0 ? MAX_WIDTH_EARLY : MAX_WIDTH_HISTORIC)) return { reject: 'date-too-vague', detail: `${date.earliest}..${date.latest}` };
 
   const geo = resolveGeo(rec, per.ids, catRes.cat, date);
 

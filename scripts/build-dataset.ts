@@ -15,7 +15,7 @@ import { PLACE_BY_ID } from '../shared/gazetteer';
 
 import { SHARDS, shardOf } from '../shared/shards';
 
-const MUSEUMS: MuseumId[] = ['npm', 'cma', 'met', 'fsg'];
+const MUSEUMS: MuseumId[] = ['npm', 'cma', 'met', 'fsg', 'aic'];
 const BASIS_CODE: Record<GameObject['geo']['basis'], string> = {
   'museum-origin': 'o', 'museum-culture': 'c', 'kiln-attribution': 'k', 'workshop-attribution': 'w', 'artist-activity': 'a', none: 'n',
 };

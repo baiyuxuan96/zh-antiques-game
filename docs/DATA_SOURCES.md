@@ -39,15 +39,26 @@ Investigated December 2026. Each finding was verified against the live service, 
 * Strengths: explicit `place: Origin` field ("Anyang, probably Henan province, China"); archaeological cultures named.
 * Watch-outs: "Origin: purportedly found at …" is a find-spot, not an origin; "Korea or China"; HTML in titles.
 
+## Art Institute of Chicago — integrated
+
+* API: `https://api.artic.edu/api/v1/artworks/search` (Elasticsearch query in URL parameters; identify with an `AIC-User-Agent` header). Query: place of origin "China" or style "Chinese", public domain, with an image.
+* The search returns at most 1,000 hits per query, so `scripts/ingest/adapters/aic.ts` splits the harvest into seven date ranges (2,144 records, each under the limit).
+* Licence: data CC0; the `description` field CC BY 4.0 (credited as such); public-domain images from the AIC IIIF server (`https://www.artic.edu/iiif/2/<id>/full/843,/0/default.jpg`, their recommended size).
+* Like Cleveland, the place field is usually just "China": attributions come from ware names in the medium ("Qingbai ware …"), reign marks and painters. 434 fully playable + 1,641 chronology-only.
+* The IIIF server is behind Cloudflare bot protection that refuses scripted clients (and the automated test browser); it is intended for ordinary browsers.
+
+## Mainland Chinese museums
+
+Checked and not usable: the Palace Museum (Beijing), the National Museum of China and the Shanghai Museum publish collections online for viewing under "all rights reserved", without open licences, bulk data or APIs. Taiwan's National Palace Museum (above) is the main open-licensed collection of Chinese art in the Chinese-speaking world.
+
 ## Candidates for later
 
-* **Art Institute of Chicago** — public API and IIIF, CC0 public-domain images, `place_of_origin` field. Straightforward to add as another adapter.
 * **Harvard Art Museums**, **Princeton**, **Minneapolis Institute of Art** — open data with varying image licences; check per object.
 * **Palace Museum, Beijing** — digital collection is browsable but has no open licence for reuse; not used.
 
 ## Playability rules (spec §15)
 
-An object enters the game only if it has: an image under an explicit open licence; a title; a date range no wider than 450 years (2,600 for prehistory); and a period that can be mapped to the Chinese periodisation. It is *fully* playable only if its place of manufacture reaches precision level 1–4:
+An object enters the game only if it has: an image under an explicit open licence; a title; a date range no wider than 450 years (600 before the Common Era, so a whole-dynasty date like "Shang" is accepted; 2,600 for prehistory); and a period that can be mapped to the Chinese periodisation. It is *fully* playable only if its place of manufacture reaches precision level 1–4:
 
 | Level | Meaning | Typical radius | Example basis |
 |---|---|---|---|
