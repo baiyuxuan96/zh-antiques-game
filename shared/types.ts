@@ -56,6 +56,9 @@ export interface DateRange {
   source: string;    // field it came from
 }
 
+/** One photograph of an object. */
+export interface ImageView { display: string; zoom: string; thumb: string }
+
 export interface GameObject {
   id: string;                    // `${museum}-${museumObjectId}`
   museum: MuseumId;
@@ -70,6 +73,8 @@ export interface GameObject {
     iiif?: string;               // IIIF Image API base, when available
     width?: number;
     height?: number;
+    /** Further photographs of the same object (other sides, details, marks), when the museum publishes them. */
+    more?: ImageView[];
   };
   recordUrl: string;
   license: 'CC0' | 'CC BY 4.0' | 'Public Domain';

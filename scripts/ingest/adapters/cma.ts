@@ -33,6 +33,9 @@ function chineseTitle(s: string | undefined | null): string | undefined {
   return toHant(s.trim());
 }
 
+/** Extra views: at most 8, omitted when there are none. */
+const views = <T>(v: T[]): T[] | undefined => (v.length ? v.slice(0, 8) : undefined);
+
 export function adaptCma(a: any): SourceRecord {
   const culture: string = (a.culture ?? []).join('; ');
   const img = a.images ?? {};
@@ -50,6 +53,7 @@ export function adaptCma(a: any): SourceRecord {
       thumb: img.web.url,
       width: img.web.width ? +img.web.width : undefined,
       height: img.web.height ? +img.web.height : undefined,
+      more: views((a.alternate_images ?? []).filter((x: any) => x?.web?.url).map((x: any) => ({ display: x.web.url, zoom: x.print?.url ?? x.web.url, thumb: x.web.url }))),
     } : null,
     license: a.share_license_status === 'CC0' ? 'CC0' : null,
     attribution: `The Cleveland Museum of Art${a.creditline ? `, ${a.creditline}` : ''}. CC0.`,

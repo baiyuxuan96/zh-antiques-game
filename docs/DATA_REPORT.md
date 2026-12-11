@@ -1,6 +1,6 @@
 # Data report
 
-Generated 2026-12-11T16:16:30.496Z by `npm run build:dataset`.
+Generated 2026-12-11T17:21:34.137Z by `npm run build:dataset`.
 
 **56294** objects passed the quality gate: **12443** fully playable (place + time), **43851** chronology-only (no defensible place of manufacture). 9345 duplicates dropped.
 

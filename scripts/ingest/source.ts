@@ -1,3 +1,4 @@
+import type { ImageView } from '../../shared/types';
 // The common intermediate format every museum adapter produces.
 // Adapters copy museum fields verbatim; ALL interpretation happens in normalize.ts so that the rules are
 // identical across museums and the original wording is preserved for traceability.
@@ -14,7 +15,7 @@ export interface SourceRecord {
   titleZhHant?: string;
   titleZhHans?: string;
 
-  image: { display: string; zoom: string; thumb: string; iiif?: string; width?: number; height?: number } | null;
+  image: { display: string; zoom: string; thumb: string; iiif?: string; width?: number; height?: number; more?: ImageView[] } | null;
   license: 'CC0' | 'CC BY 4.0' | 'Public Domain' | null;   // null = not openly licensed → rejected
   attribution: string;
 

@@ -19,7 +19,7 @@ import { shareCard, shareText } from '../game/share';
 import { computeStats, fetchGuesses, type PlayerGuess } from '../game/players';
 import { MapPicker, type OverviewMarker } from './MapPicker';
 import { ObjectInfo, objectTitle, placeLabel } from './ObjectInfo';
-import { ZoomOverlay } from './ObjectViewer';
+import { ZoomOverlay, viewsOf } from './ObjectViewer';
 import { Stamps } from './Game';
 import { LangSwitch } from './LangSwitch';
 
@@ -238,7 +238,7 @@ function ObjectResult({ object: o, round, guesses, hasArea, sealDate }: { object
         <button type="button" className="btn btn-sm" onClick={() => setMore((m) => !m)}>{more ? t('results.readLess') : t('results.readMore')}</button>
         <a className="btn btn-sm btn-ghost" href={o.recordUrl} target="_blank" rel="noreferrer">{t('reveal.record')} ↗</a>
       </div>
-      {zoom && createPortal(<ZoomOverlay src={o.image.zoom} fallback={o.image.display} onClose={() => setZoom(false)} />, document.body)}
+      {zoom && createPortal(<ZoomOverlay views={viewsOf(o)} onClose={() => setZoom(false)} />, document.body)}
     </div>
   );
 }

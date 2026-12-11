@@ -63,7 +63,14 @@ export function adaptMet(o: any): SourceRecord {
     accession: o.accessionNumber,
     recordUrl: o.objectURL,
     titleEn: o.title,
-    image: o.primaryImageSmall ? { display: o.primaryImageSmall, zoom: o.primaryImage || o.primaryImageSmall, thumb: o.primaryImageSmall } : null,
+    image: o.primaryImageSmall ? {
+      display: o.primaryImageSmall, zoom: o.primaryImage || o.primaryImageSmall, thumb: o.primaryImageSmall,
+      // additionalImages are originals; the web-large rendition of each sits at the same path.
+      more: o.additionalImages?.length ? (o.additionalImages as string[]).slice(0, 8).map((u) => {
+        const web = u.replace('/original/', '/web-large/');
+        return { display: web, zoom: u, thumb: web };
+      }) : undefined,
+    } : null,
     license: o.isPublicDomain ? 'CC0' : null,
     attribution: `The Metropolitan Museum of Art, ${o.creditLine}. Open Access (CC0).`,
     culture: o.culture,

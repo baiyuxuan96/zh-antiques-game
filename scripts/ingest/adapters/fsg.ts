@@ -47,6 +47,11 @@ export function adaptFsg(r: any): SourceRecord {
       zoom: `https://ids.si.edu/ids/deliveryService?id=${ids}&max=4000`,
       thumb: `https://ids.si.edu/ids/deliveryService?id=${ids}&max=400`,
       width: big?.width, height: big?.height,
+      more: media.length > 1 ? media.slice(1, 9).filter((x: any) => x.idsId).map((x: any) => ({
+        display: `https://ids.si.edu/ids/deliveryService?id=${x.idsId}&max=1600`,
+        zoom: `https://ids.si.edu/ids/deliveryService?id=${x.idsId}&max=4000`,
+        thumb: `https://ids.si.edu/ids/deliveryService?id=${x.idsId}&max=400`,
+      })) : undefined,
     } : null,
     license: ids ? 'CC0' : null,
     attribution: `National Museum of Asian Art, Smithsonian Institution${ft(r, 'creditLine')[0] ? `, ${ft(r, 'creditLine')[0]}` : ''}. CC0.`,
