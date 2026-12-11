@@ -61,8 +61,10 @@ export function Results({ session: s, objects, heading }: Props) {
   }, [obj, areas, round, lang]);
 
   const markers = useMemo<OverviewMarker[] | null>(() => (sel === null
-    ? objects.map((o, i) => (o.geo.lat !== null ? { lat: o.geo.lat, lon: o.geo.lon!, n: i + 1, pin: s.rounds[i]?.pin ?? null } : null)).filter((m): m is OverviewMarker => !!m)
-    : null), [sel, objects, s.rounds]);
+    ? objects.map((o, i): OverviewMarker | null => (o.geo.lat !== null
+      ? { lat: o.geo.lat, lon: o.geo.lon!, n: i + 1, pin: s.rounds[i]?.pin ?? null, areas: o.geo.areaIds.map((id) => places[id]).filter(Boolean) }
+      : null)).filter((m): m is OverviewMarker => !!m)
+    : null), [sel, objects, s.rounds, places]);
 
   const playerCount = sel !== null ? guesses[sel]?.length ?? 0 : 0;
 
@@ -84,7 +86,7 @@ export function Results({ session: s, objects, heading }: Props) {
       </header>
 
       <div className="play-stage">
-        <MapPicker pin={null} reveal={sel !== null ? reveal : null} markers={markers} others={others} padRight={PANEL_W + 24} padBottom={130} />
+        <MapPicker pin={null} reveal={sel !== null ? reveal : null} markers={markers} others={others} padRight={PANEL_W + 24} padBottom={130} mildArea />
         {sel !== null && playerCount > 0 && (
           <div className="res-legend"><i /> {t('players.legend')} · {num(playerCount)}</div>
         )}
@@ -92,7 +94,7 @@ export function Results({ session: s, objects, heading }: Props) {
         <aside className="play-panel res-panel">
           {sel === null || !obj
             ? <Overview session={s} objects={objects} heading={heading} onSelect={setSel} />
-            : <ObjectResult key={obj.id} object={obj} round={round} guesses={guesses[sel]} hasArea={areas.length > 0} />}
+            : <ObjectResult key={obj.id} object={obj} round={round} guesses={guesses[sel]} hasArea={areas.length > 0} sealDate={s.date ?? 'x'} />}
         </aside>
 
         <nav className="res-strip" aria-label={t('results.breakdown')}>
@@ -177,7 +179,7 @@ function Overview({ session: s, objects, heading, onSelect }: { session: Session
 }
 
 /** One object: card, today's players, stamps, description. */
-function ObjectResult({ object: o, round, guesses, hasArea }: { object: GameObject; round: RoundRecord | undefined; guesses: PlayerGuess[] | null | undefined; hasArea: boolean }) {
+function ObjectResult({ object: o, round, guesses, hasArea, sealDate }: { object: GameObject; round: RoundRecord | undefined; guesses: PlayerGuess[] | null | undefined; hasArea: boolean; sealDate: string }) {
   const { t, num, lang, loc, pick } = useI18n();
   const [zoom, setZoom] = useState(false);
   const [more, setMore] = useState(false);
@@ -224,7 +226,7 @@ function ObjectResult({ object: o, round, guesses, hasArea }: { object: GameObje
         </section>
       )}
 
-      {round && <Stamps object={o} round={round} timeOnly={round.geoPoints === null} hasArea={hasArea} />}
+      {round && <Stamps object={o} round={round} timeOnly={round.geoPoints === null} hasArea={hasArea} sealKey={`${sealDate}:${o.id}`} />}
 
       {!more && desc && <p className="res-desc" lang={desc.lang === 'en' ? 'en' : 'zh'}>{desc.text}</p>}
       {more && <ObjectInfo object={o} />}

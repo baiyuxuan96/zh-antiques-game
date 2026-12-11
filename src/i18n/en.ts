@@ -62,6 +62,7 @@ export const en = {
   'timeline.reigns': 'Reign periods',
   'timeline.wholeBand': 'Whole period',
 
+  'seal.label': 'Seal of accomplishment',
   'reveal.place': 'Place',
   'reveal.time': 'Time',
   'reveal.yourPin': 'Your pin',

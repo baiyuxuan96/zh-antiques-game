@@ -621,3 +621,105 @@ body.is-playing .site-main { max-width: none; padding: 0; }
 /* Time-only round: the note sits prominently over the (inactive) map. */
 .play-map-note { top: 50%; left: calc((100% - 428px) / 2); transform: translate(-50%, -50%); max-width: 28rem; padding: 1rem 1.25rem; text-align: center; font: 1.05rem/1.5 var(--font-serif); border-top: 3px solid var(--vermilion); box-shadow: var(--shadow); }
 .stamp strong { white-space: nowrap; }
+
+/* ── Score stamps: vermilion only for high scores, a mild ink colour otherwise ── */
+:root { --seal-red: #b3382a; --stamp-mild: #8f8576; }
+.stamp.is-mild { color: var(--stamp-mild); border-color: #b3a996; outline-color: #b3a996; background: rgba(143, 133, 118, 0.05); }
+.stamp.is-mild span { color: var(--ink-2); }
+.stamp-total.is-mild { color: var(--paper); border-color: #a89d8a; outline-color: rgba(244, 238, 226, 0.7); background: #a89d8a; }
+.stamp-total.is-mild span { color: rgba(244, 238, 226, 0.88); }
+
+/* ── Accomplishment seal: impressed over the bottom-right of the scorecard, multiplied into the paper ── */
+.stamps { position: relative; }
+.seal-mark {
+  position: absolute; right: 6px; bottom: -84px; width: 76px; height: 76px; z-index: 2;
+  pointer-events: none; mix-blend-mode: multiply; opacity: 0.88;
+}
+.seal-mark.seal-round { width: 72px; height: 72px; bottom: -82px; }
+.seal-mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* The press: the seal is held above the paper (larger, soft, casting a shadow), comes down,
+   gives slightly under pressure and settles, leaving the impression. */
+.seal-mark.is-pressing { animation: seal-press 950ms cubic-bezier(0.22, 0.7, 0.28, 1) 550ms both; }
+@keyframes seal-press {
+  0%   { opacity: 0;    transform: translate(-4px, -30px) scale(1.6);  filter: blur(3px) drop-shadow(0 22px 16px rgba(31, 27, 22, 0.28)); }
+  50%  { opacity: 0.95; transform: translate(0, 0) scale(0.93);         filter: blur(0) drop-shadow(0 2px 2px rgba(31, 27, 22, 0.18)); }
+  68%  { transform: scale(1.025); }
+  100% { opacity: 0.88; transform: scale(1);                            filter: none; }
+}
+/* A faint ink bloom where the seal meets the paper. */
+.seal-mark.is-pressing::after {
+  content: ''; position: absolute; inset: 8%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(179, 56, 42, 0.22), transparent 70%);
+  animation: seal-bloom 900ms ease-out 1000ms both; mix-blend-mode: multiply;
+}
+@keyframes seal-bloom { 0% { opacity: 0; transform: scale(0.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .seal-mark.is-pressing, .seal-mark.is-pressing::after { animation: none; } }
+
+/* ════════════════════════════ Phone layout ════════════════════════════
+   One screen, no page scrolling. The play/results stage is flattened (display: contents) so its children
+   can be placed on a single grid:
+     guessing : top bar · object · map · timeline · submit
+     revealed : top bar · map (answer) · timeline · scorecard (scrolls) · next
+     results  : top bar · map · object strip · panel (scrolls)                                   */
+@media (max-width: 900px) {
+  body.is-playing { overflow: hidden; }
+  .play {
+    position: relative; height: 100vh; height: 100dvh; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 34fr) minmax(0, 40fr) auto auto;
+    grid-template-areas: 'top' 'object' 'map' 'timeline' 'action';
+  }
+  .play-stage { display: contents; }
+  .play-top { grid-area: top; flex-wrap: nowrap; gap: 0.5rem; padding: 0.35rem 0.6rem; }
+  .play-top .play-brand-name { display: none; }
+  .play-top .lang-switch { margin-left: 0; }
+  .play-top .lang-switch button { min-width: 28px; min-height: 30px; font-size: 0.78rem; }
+  .play-progress { display: none; }
+  .play-top .play-brand { flex: 1; min-width: 0; }
+  .play-score { min-width: 0; }
+  .play-score strong { font-size: 1.1rem; }
+  .seal-sm { width: 30px; height: 30px; font-size: 12px; }
+
+  .play-panel { grid-area: object; position: static; width: auto; margin: 0; padding: 0.4rem; border: 0; border-radius: 0; box-shadow: none; background: var(--card); overflow: hidden; }
+  .play-panel .viewer, .play-panel .viewer-frame { height: 100%; min-height: 0; flex: 1; }
+  .play-panel .viewer-frame img { padding: 0.4rem; }
+  .play-stage .map { grid-area: map; position: relative; inset: auto; height: auto; min-height: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .play-map-note { grid-area: map; position: relative; top: auto; left: auto; transform: none; align-self: center; justify-self: center; margin: 0 1rem; font-size: 0.9rem; z-index: 600; }
+
+  .play-timeline { grid-area: timeline; display: block; padding: 0.35rem 0 0.25rem; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+  .play-tl-label { display: none; }
+  .play-timeline .timeline { min-width: 940px; padding: 0 0.6rem; }
+  .play-tl-summary { display: flex; flex-wrap: wrap; gap: 0.1rem 0.6rem; padding: 0.25rem 0.6rem 0; text-align: left; position: sticky; left: 0; width: 100vw; }
+  .play-tl-summary dt { margin: 0; }
+  .play-tl-summary dd { text-align: left; }
+  .play-tl-summary dd small { display: inline; margin-left: 0.35rem; }
+  .tl-zoom-lane { height: 22px; }
+
+  .play-action { grid-area: action; position: static; padding: 0.5rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); justify-content: space-between; flex-wrap: nowrap; }
+  .play-action .play-hint { border: 0; background: none; padding: 0; font-size: 0.8rem; flex: 1; min-width: 0; }
+  .play-action .play-hint + .play-hint { display: none; }
+  .btn-lg { min-height: 46px; padding: 0 1.4rem; font-size: 1rem; box-shadow: none; flex: none; }
+
+  /* After a guess: the answer map goes on top and the scorecard gets the space below. */
+  .play.is-revealed { grid-template-rows: auto minmax(0, 36fr) auto minmax(0, 46fr) auto; grid-template-areas: 'top' 'map' 'timeline' 'object' 'action'; }
+  .play.is-revealed .play-panel { overflow-y: auto; padding: 0.75rem; }
+  .play.is-revealed .play-panel .viewer { height: auto; flex: none; }
+  .play.is-revealed .play-panel .viewer-frame { height: 150px; flex: none; }
+  .play.is-revealed .play-action { justify-content: center; }
+
+  /* Results: map, swipeable object strip, details panel. */
+  .play.res { grid-template-rows: auto minmax(0, 42fr) auto minmax(0, 48fr); grid-template-areas: 'top' 'map' 'strip' 'object'; }
+  .play.res .play-panel { overflow-y: auto; padding: 0.75rem; }
+  .res-strip { grid-area: strip; position: static; width: auto; max-width: none; margin: 0; border-radius: 0; border-left: 0; border-right: 0; box-shadow: none; padding: 0.35rem 0.5rem; }
+  .res-tile { width: 52px; height: 68px; }
+  .res-tile img { width: 42px; height: 36px; }
+  .res-tile-overview { width: 76px; font-size: 0.8rem; }
+  .res-legend { grid-area: map; position: relative; top: auto; left: auto; align-self: start; justify-self: end; margin: 0.5rem; z-index: 600; font-size: 0.75rem; }
+  .res-card-row { grid-template-columns: 84px minmax(0, 1fr); }
+  .stamps { gap: 0.4rem; }
+  .stamp { min-height: 84px; padding: 0.4rem 1.5rem 0.4rem 0.45rem; }
+  .stamp strong { font-size: 1.2rem; }
+  .seal-mark { width: 64px; height: 64px; bottom: -72px; }
+  .seal-mark.seal-round { width: 60px; height: 60px; bottom: -70px; }
+  .leaflet-control-zoom { display: none; } /* pinch to zoom on phones */
+}

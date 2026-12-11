@@ -17,6 +17,7 @@ import { MapPicker, type LatLon } from './MapPicker';
 import { Timeline } from './Timeline';
 import { ObjectInfo } from './ObjectInfo';
 import { LangSwitch } from './LangSwitch';
+import { Seal, sealKindFor } from './Seal';
 
 interface Props {
   session: Session;
@@ -87,7 +88,7 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
   const isLast = idx >= session.ids.length - 1;
 
   return (
-    <div className="play">
+    <div className={`play ${revealing ? 'is-revealed' : ''} ${timeOnly ? 'is-time-only' : ''}`}>
       <header className="play-top">
         <Link to="/" className="play-brand" aria-label={t('results.home')}>
           <span className="seal seal-sm" aria-hidden>{lang === 'zh-Hans' ? '鉴古' : '鑒古'}</span>
@@ -134,7 +135,7 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
 
         <aside className={`play-panel ${revealing ? 'is-revealed' : ''}`}>
           <ObjectViewer object={obj} />
-          {revealing && round && <Stamps object={obj} round={round} timeOnly={timeOnly} hasArea={areas.length > 0} />}
+          {revealing && round && <Stamps object={obj} round={round} timeOnly={timeOnly} hasArea={areas.length > 0} sealKey={`${session.date ?? 'x'}:${obj.id}`} />}
           {revealing && <ObjectInfo object={obj} />}
         </aside>
 
@@ -164,8 +165,28 @@ const SEAL_TEXT = { place: ['地點', '地点'], time: ['年代', '年代'], tot
 
 /** Place / time / round score as upright seals: 朱文 (red characters, red frame) for place and time,
  *  白文 (solid red, paper-coloured characters) for the total. */
-export function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameObject; round: RoundRecord; timeOnly: boolean; hasArea: boolean }) {
+/** A score this high shows in vermilion; lower scores use a mild ink colour. */
+export const STAMP_RED_FROM = 4000;
+/** Both place and time at least this high earn an accomplishment seal. */
+export const SEAL_FROM = 4500;
+
+/** Remembers which accomplishment seals have already been "printed", so the animation plays only once. */
+function firstSealViewing(key: string | undefined): boolean {
+  if (!key) return false;
+  const k = `jiangu:v1:seal:${key}`;
+  try {
+    if (localStorage.getItem(k)) return false;
+    localStorage.setItem(k, '1');
+    return true;
+  } catch { return false; }
+}
+
+export function Stamps({ object: o, round, timeOnly, hasArea, sealKey }: { object: GameObject; round: RoundRecord; timeOnly: boolean; hasArea: boolean; sealKey?: string }) {
   const { t, num, lang } = useI18n();
+  const earned = !timeOnly && round.geoPoints !== null && round.geoPoints >= SEAL_FROM && round.chronoPoints >= SEAL_FROM;
+  // Decide once per mount whether this is the first viewing (the animation must not replay on re-render).
+  const [animateSeal] = useState(() => earned && firstSealViewing(sealKey));
+  const tone = (pts: number, from = STAMP_RED_FROM) => (pts >= from ? 'is-high' : 'is-mild');
   const seal = (k: keyof typeof SEAL_TEXT) => <b className="stamp-seal" aria-hidden>{SEAL_TEXT[k][lang === 'zh-Hans' ? 1 : 0]}</b>;
   // With real boundaries, distanceKm is the distance to the border (0 = inside); otherwise to the centre.
   const tol = hasArea ? 0 : o.geo.lat !== null ? Math.round(geoTolerance({ lat: o.geo.lat, lon: o.geo.lon!, radiusKm: o.geo.radiusKm, precision: o.geo.precision })) : 0;
@@ -173,25 +194,26 @@ export function Stamps({ object: o, round, timeOnly, hasArea }: { object: GameOb
   return (
     <div className="stamps">
       {!timeOnly && round.geoPoints !== null && (
-        <div className="stamp stamp-place">
+        <div className={`stamp stamp-place ${tone(round.geoPoints)}`}>
           {seal('place')}
           <strong>{num(round.geoPoints)}</strong>
           <span>{round.distanceKm !== null && round.distanceKm <= tol ? t('reveal.inside') : t('reveal.distance', { km: num(round.distanceKm ?? 0) })}</span>
           <em>{t('reveal.place')}</em>
         </div>
       )}
-      <div className="stamp stamp-time">
+      <div className={`stamp stamp-time ${tone(round.chronoPoints)}`}>
         {seal('time')}
         <strong>{num(round.chronoPoints)}{timeOnly && <small className="stamp-x2"> ×2</small>}</strong>
         <span>{round.gapYears > 0 ? t('reveal.yearsOff', { years: num(round.gapYears) }) : t('reveal.overlap')}</span>
         <em>{t('reveal.time')}</em>
       </div>
-      <div className="stamp stamp-total">
+      <div className={`stamp stamp-total ${tone(total, 2 * STAMP_RED_FROM)}`}>
         {seal('total')}
         <strong>{num(total)}</strong>
         <span>/ {num(2 * MAX_PART)}</span>
         <em>{t('reveal.total')}</em>
       </div>
+      {earned && <Seal kind={sealKindFor(o.id)} animate={animateSeal} label={t('seal.label')} />}
     </div>
   );
 }

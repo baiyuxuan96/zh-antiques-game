@@ -62,6 +62,7 @@ export const zhHant: Messages = {
   'timeline.reigns': '年號',
   'timeline.wholeBand': '整個時期',
 
+  'seal.label': '鑑賞印：地點與時代俱佳',
   'reveal.place': '地點',
   'reveal.time': '時代',
   'reveal.yourPin': '你的標記',
