@@ -15,6 +15,10 @@ export const DAILY_EPOCH = '2026-12-01';
 export const DAILY_SIZE = 10;
 export const SHORT_SIZE = 5;
 
+/** Museums whose objects are kept out of the daily challenge — e.g. while their images can't be displayed.
+ *  The Art Institute of Chicago's image server refuses images embedded on other sites (Dec 2026). */
+export const DAILY_EXCLUDED_MUSEUMS: string[] = ['aic'];
+
 export function chinaDate(now = new Date()): string {
   return new Date(now.getTime() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -92,7 +96,7 @@ export interface DailySelector { select(date: string, size?: number): string[] }
 
 /** Builds a selector over the fully playable pool (geo precision 1–4). */
 export function makeDailySelector(index: IndexEntry[]): DailySelector {
-  const pool = index.filter((e) => e.g <= 4).sort((a, b) => a.id.localeCompare(b.id));
+  const pool = index.filter((e) => e.g <= 4 && !DAILY_EXCLUDED_MUSEUMS.includes(e.m)).sort((a, b) => a.id.localeCompare(b.id));
   const strata = new Map<string, IndexEntry[]>();
   for (const e of pool) { const g = groupOf(e); if (!strata.has(g)) strata.set(g, []); strata.get(g)!.push(e); }
   const sizes = new Map([...strata].map(([k, v]) => [k, v.length]));
