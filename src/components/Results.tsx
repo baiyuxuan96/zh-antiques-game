@@ -3,7 +3,7 @@
 // tools; selecting an object shows its accepted area, your pin, other players' guesses and the
 // "Today's players" statistics.
 
-import { EarnedSeals } from './Seal';
+import { EarnedSeal } from './Seal';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -198,7 +198,7 @@ function ObjectResult({ object: o, round, guesses, hasArea, sealDate }: { object
           <button type="button" className="res-thumb" onClick={() => setZoom(true)} aria-label={t('play.inspect')}>
             <img src={o.image.display} alt="" referrerPolicy="no-referrer" />
           </button>
-          {round && <EarnedSeals round={round} sealKey={`${sealDate}:${o.id}`} />}
+          {round && <EarnedSeal objectId={o.id} round={round} sealKey={`${sealDate}:${o.id}`} />}
         </div>
         <div className="res-card">
           <h2>{objectTitle(o, pick)}</h2>

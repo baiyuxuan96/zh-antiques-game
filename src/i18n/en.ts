@@ -62,8 +62,7 @@ export const en = {
   'timeline.reigns': 'Reign periods',
   'timeline.wholeBand': 'Whole period',
 
-  'seal.place': 'Seal: place well judged — 審其所出, “examined where it came from”',
-  'seal.time': 'Seal: well dated — 斷代, “dated”',
+  'seal.label': 'Collector’s seal: place and time both judged well',
   'reveal.place': 'Place',
   'reveal.time': 'Time',
   'reveal.yourPin': 'Your pin',

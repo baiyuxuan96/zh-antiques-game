@@ -62,8 +62,7 @@ export const zhHans: Messages = {
   'timeline.reigns': '年号',
   'timeline.wholeBand': '整个时期',
 
-  'seal.place': '印：审其所出（地点判断精准）',
-  'seal.time': '印：断代（年代判断精准）',
+  'seal.label': '鉴藏印：地点与年代俱佳',
   'reveal.place': '地点',
   'reveal.time': '时代',
   'reveal.yourPin': '你的标记',

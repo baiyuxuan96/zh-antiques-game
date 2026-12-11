@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from 'react';
 import { createPortal } from 'react-dom';
 
 // Phones: very large images (Met originals can exceed 6000 px) scaled up several times can exhaust
@@ -8,9 +8,9 @@ const MAX_SCALE = SMALL_SCREEN ? 4 : 8;
 import type { GameObject } from '../../shared/types';
 import { useI18n } from '../i18n';
 
-interface Props { object: GameObject; showCaption?: boolean }
+interface Props { object: GameObject; showCaption?: boolean; /** Drawn over the frame's lower edge (the accomplishment seal). */ overlay?: ReactNode }
 
-export function ObjectViewer({ object, showCaption }: Props) {
+export function ObjectViewer({ object, showCaption, overlay }: Props) {
   const { t } = useI18n();
   // Track *which* object's image loaded/failed: a cached image can fire onLoad before any reset effect runs.
   const [loadedId, setLoadedId] = useState<string | null>(null);
@@ -23,6 +23,7 @@ export function ObjectViewer({ object, showCaption }: Props) {
 
   return (
     <figure className="viewer">
+      <div className="viewer-frame-wrap">
       <div className={`viewer-frame ${loaded ? 'is-loaded' : ''}`}>
         {!error ? (
           <img key={object.id} src={object.image.display} alt="" referrerPolicy="no-referrer" decoding="async"
@@ -39,6 +40,8 @@ export function ObjectViewer({ object, showCaption }: Props) {
           <span className="chip">{t(`cat.${object.category}`)}</span>
           {!error && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setZoomOpen(true)}>⌕ {t('play.inspect')}</button>}
         </div>
+      </div>
+      {overlay}
       </div>
       {showCaption && <figcaption className="viewer-credit">{object.attribution}</figcaption>}
       {/* Portal to <body>: inside the panel it would share a stacking context the map's layers can cover. */}

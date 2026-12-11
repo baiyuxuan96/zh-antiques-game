@@ -17,7 +17,7 @@ import { MapPicker, type LatLon } from './MapPicker';
 import { Timeline } from './Timeline';
 import { ObjectInfo } from './ObjectInfo';
 import { LangSwitch } from './LangSwitch';
-import { EarnedSeals } from './Seal';
+import { EarnedSeal } from './Seal';
 
 interface Props {
   session: Session;
@@ -134,8 +134,7 @@ export function Game({ session, objects, onRound, onFinish }: Props) {
         {timeOnly && <div className="play-map-note">{t('play.timeOnly')}</div>}
 
         <aside className={`play-panel ${revealing ? 'is-revealed' : ''}`}>
-          <ObjectViewer object={obj} />
-          {revealing && round && <EarnedSeals round={round} sealKey={`${session.date ?? 'x'}:${obj.id}`} />}
+          <ObjectViewer object={obj} overlay={revealing && round ? <EarnedSeal objectId={obj.id} round={round} sealKey={`${session.date ?? 'x'}:${obj.id}`} /> : null} />
           {revealing && round && <Stamps object={obj} round={round} timeOnly={timeOnly} hasArea={areas.length > 0} />}
           {revealing && <ObjectInfo object={obj} />}
         </aside>
